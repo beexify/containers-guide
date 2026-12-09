@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-ka-accent="blue">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>容器化核心原理與全景入門 · Containers Interactive Guide</title>
+  <meta
+    name="description"
+    content="破除「迷你虛擬機」迷思：透過 VM vs 容器層級互動堆疊、Linux 三大核心基石實驗室（Namespaces / cgroups / OverlayFS）、生命週期動畫播放器與 OCI 生態系解析，徹底掌握容器本質。"
+  />
+  <script>try{var t=localStorage.getItem('ka-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches))document.documentElement.dataset.theme='dark';}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://beexify.github.io/framework/v1/framework.css" />
+  <link rel="stylesheet" href="../../shared/containers.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-ka-base="../.." data-ka-page="container-fundamentals">
+  <div id="ka-header-mount"></div>
+
+  <main>
+    <!-- Hero -->
+    <section class="ka-hero">
+      <div class="ka-container">
+        <div class="ka-meta-row">
+          <span class="ka-tag ka-tag--accent">核心入門</span>
+          <span class="ka-tag">約 12 分鐘互動圖解</span>
+          <span class="ka-tag ka-tag--info">Linux Kernel &amp; OCI</span>
+        </div>
+        <h1>容器化核心原理與全景入門</h1>
+        <div class="ka-hero__subtitle">從行程本質、Linux 三大基石到 OCI 生態系：為什麼容器不是「縮小版虛擬機」？</div>
+        <p class="ka-lead">
+          容器化（Containerization）是現代軟體打包、交付與執行的基石：它把應用程式連同相依套件、函式庫與執行環境，打包成標準化、可攜帶的封裝，並以<strong>「高度隔離的作業系統行程（Process）」</strong>方式執行。這一課帶你透過 4 組互動實驗，把抽象名詞一次轉化成直覺畫面。
+        </p>
+
+        <div class="ka-formula" style="margin-top:1.25rem;">
+          <span class="ka-formula__label">核心公式</span>
+          <span>容器的本質 ＝ 共享主機 Kernel 的獨立行程 ＋ Namespaces（視角隔離）＋ cgroups（資源上限）＋ OverlayFS（分層檔案系統）</span>
+        </div>
+
+        <div class="ka-hero__actions">
+          <a class="ka-btn ka-btn--primary" href="#sec-linux-pillars">前往 Linux 三大基石實驗室 ↓</a>
+          <a class="ka-btn" href="#sec-lifecycle">觀看生命週期動畫播放器</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="ka-container ka-page-layout">
+      <aside class="ka-toc" data-ka-toc aria-label="章節目錄">
+        <div class="ka-toc__title">章節目錄</div>
+        <ul class="ka-toc__list">
+          <li><a class="ka-toc__link is-active" href="#sec-why">01 為什麼需要容器</a></li>
+          <li><a class="ka-toc__link" href="#sec-vm-vs-container">02 容器 vs 虛擬機</a></li>
+          <li><a class="ka-toc__link" href="#sec-linux-pillars">03 Linux 三大核心基石</a></li>
+          <li><a class="ka-toc__link" href="#sec-lifecycle">04 名詞與生命週期動畫</a></li>
+          <li><a class="ka-toc__link" href="#sec-ecosystem">05 OCI 生態系與 K8s 銜接</a></li>
+          <li><a class="ka-toc__link" href="#sec-pitfalls">06 初學常見誤區檢核</a></li>
+        </ul>
+      </aside>
+
+      <div class="ka-content-col">
+        <!-- ================================================================
+             01. Why Containers?
+             ================================================================ -->
+        <section id="sec-why" aria-labelledby="heading-why">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">01 / The Problem &amp; Metaphor</span>
+            <h2 id="heading-why">為什麼需要容器？從「標準貨櫃」看環境一致性</h2>
+            <p>
+              在容器普及之前，軟體交付的最大噩夢就是環境漂移（Environment Drift）：開發筆電、測試環境與正式機器的系統函式庫只要有些微落差，上線就可能崩潰。
+            </p>
+          </div>
+
+          <div class="ka-grid-2">
+            <article class="ka-card">
+              <div class="ka-meta-row" style="margin-bottom:0.55rem;">
+                <span class="ka-tag ka-tag--danger">傳統裸機／手工部署痛點</span>
+              </div>
+              <h3>「在我電腦明明能跑（It works on my machine）」</h3>
+              <p style="color:var(--ka-ink-2);font-size:0.93rem;">
+                本機開發用 Node 22 + macOS，測試機卻是 Node 18 + CentOS，正式機還少裝了一套 <code>libvips</code> 原生函式庫。多個專案同時搶同一個系統 Python 或全域 <code>openssl</code> 版本時，升級 A 服務就意外弄壞 B 服務。
+              </p>
+            </article>
+
+            <article class="ka-card">
+              <div class="ka-meta-row" style="margin-bottom:0.55rem;">
+                <span class="ka-tag ka-tag--ok">標準貨櫃模型（不可變打包）</span>
+              </div>
+              <h3>把「貨品＋貨櫃」一起交付到任何港口</h3>
+              <p style="color:var(--ka-ink-2);font-size:0.93rem;">
+                不管裡面裝的是 Python API、Java 微服務還是 Redis，容器外殼的規格（OCI Image）完全一致。只要目標機器具備容器執行環境，從工程師筆電、CI/CD 到雲端伺服器，都能跑在<strong>位元級完全相同</strong>的執行環境裡。
+              </p>
+            </article>
+          </div>
+
+          <div class="ka-callout ka-callout--info" style="margin-top:1rem;">
+            <div class="ka-callout__title">核心價值：消除「環境差異」與「相依污染」</div>
+            <p>
+              傳統部署交付的是「原始碼 ＋ 一份冗長的人工安裝手冊」；容器化交付的則是「已把執行環境與相依套件全部封裝完畢、直接開箱即跑的唯讀映像檔」。
+            </p>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             02. Container vs VM Interactive Stack
+             ================================================================ -->
+        <section id="sec-vm-vs-container" aria-labelledby="heading-vm-vs-container">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">02 / Architecture Comparison</span>
+            <h2 id="heading-vm-vs-container">容器的本質：它不是「縮小版虛擬機」</h2>
+            <p>
+              初學最常見的誤解，是把容器想成「輕一點的虛擬機（VM）」。實際上兩者的隔離層級完全不同：<strong>點擊下方堆疊中的任一層</strong>，觀察兩者到底差在哪裡。
+            </p>
+          </div>
+
+          <div class="ka-card">
+            <div class="cg-stack-toolbar">
+              <strong style="font-size:0.9rem;">架構堆疊互動檢視（點擊各層查看職責）</strong>
+              <div class="ka-segmented" id="cg-stack-view-group" role="group" aria-label="架構視圖切換">
+                <button type="button" class="ka-segmented__btn is-active" data-stack-view="both">並排比較</button>
+                <button type="button" class="ka-segmented__btn" data-stack-view="vm">聚焦 VM</button>
+                <button type="button" class="ka-segmented__btn" data-stack-view="container">聚焦容器</button>
+              </div>
+            </div>
+
+            <div class="cg-stack-compare" id="cg-stack-compare" data-view="both">
+              <!-- VM Stack -->
+              <div class="cg-stack-col" data-stack="vm">
+                <div class="cg-stack-col__head">
+                  <h3 class="cg-stack-col__title">傳統虛擬機（VM）</h3>
+                  <span class="ka-tag ka-tag--warn">硬體虛擬化 · 獨立核心</span>
+                </div>
+
+                <div class="cg-layer-split">
+                  <button type="button" class="cg-layer-btn" data-layer="vm-app" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">App A + Bins/Libs</span>
+                      <span class="cg-layer-btn__meta">應用與相依套件</span>
+                    </span>
+                  </button>
+                  <button type="button" class="cg-layer-btn" data-layer="vm-app" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">App B + Bins/Libs</span>
+                      <span class="cg-layer-btn__meta">應用與相依套件</span>
+                    </span>
+                  </button>
+                </div>
+
+                <div class="cg-layer-split">
+                  <button type="button" class="cg-layer-btn cg-layer-btn--heavy" data-layer="vm-guest" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">Guest OS Kernel</span>
+                      <span class="cg-layer-btn__meta">完整 OS · GB 級開銷</span>
+                    </span>
+                  </button>
+                  <button type="button" class="cg-layer-btn cg-layer-btn--heavy" data-layer="vm-guest" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">Guest OS Kernel</span>
+                      <span class="cg-layer-btn__meta">完整 OS · GB 級開銷</span>
+                    </span>
+                  </button>
+                </div>
+
+                <button type="button" class="cg-layer-btn" data-layer="vm-hypervisor" aria-pressed="false">
+                  <span class="cg-layer-btn__main">
+                    <span class="cg-layer-btn__name">Hypervisor（KVM / Xen / Hyper-V）</span>
+                    <span class="cg-layer-btn__meta">切割模擬虛擬 CPU / RAM / 網卡硬體</span>
+                  </span>
+                  <span class="ka-tag ka-tag--info">硬體切分</span>
+                </button>
+
+                <button type="button" class="cg-layer-btn" data-layer="vm-hardware" aria-pressed="false">
+                  <span class="cg-layer-btn__main">
+                    <span class="cg-layer-btn__name">Host OS ＋ 實體硬體（Hardware）</span>
+                    <span class="cg-layer-btn__meta">CPU / RAM / Disk / NIC</span>
+                  </span>
+                </button>
+              </div>
+
+              <!-- Container Stack -->
+              <div class="cg-stack-col" data-stack="container">
+                <div class="cg-stack-col__head">
+                  <h3 class="cg-stack-col__title">容器（Container）</h3>
+                  <span class="ka-tag ka-tag--ok">OS 層級隔離 · 共享核心</span>
+                </div>
+
+                <div class="cg-layer-split">
+                  <button type="button" class="cg-layer-btn" data-layer="ct-app" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">App A + Bins/Libs</span>
+                      <span class="cg-layer-btn__meta">輕量打包 · MB 級</span>
+                    </span>
+                  </button>
+                  <button type="button" class="cg-layer-btn" data-layer="ct-app" aria-pressed="false">
+                    <span class="cg-layer-btn__main">
+                      <span class="cg-layer-btn__name">App B + Bins/Libs</span>
+                      <span class="cg-layer-btn__meta">輕量打包 · MB 級</span>
+                    </span>
+                  </button>
+                </div>
+
+                <button type="button" class="cg-layer-btn" data-layer="ct-runtime" aria-pressed="false">
+                  <span class="cg-layer-btn__main">
+                    <span class="cg-layer-btn__name">Container Runtime（containerd / runc）</span>
+                    <span class="cg-layer-btn__meta">建立 Namespaces / cgroups / OverlayFS，不開第二套 OS</span>
+                  </span>
+                  <span class="ka-tag ka-tag--accent">無 Guest OS</span>
+                </button>
+
+                <button type="button" class="cg-layer-btn cg-layer-btn--shared is-active" data-layer="ct-kernel" aria-pressed="true">
+                  <span class="cg-layer-btn__main">
+                    <span class="cg-layer-btn__name">Shared Host Linux Kernel（所有容器共享）</span>
+                    <span class="cg-layer-btn__meta">Syscall 直達宿主機核心 · 毫秒級啟動普通行程</span>
+                  </span>
+                  <span class="ka-tag ka-tag--ok">關鍵差異</span>
+                </button>
+
+                <button type="button" class="cg-layer-btn" data-layer="ct-hardware" aria-pressed="false">
+                  <span class="cg-layer-btn__main">
+                    <span class="cg-layer-btn__name">實體硬體（Hardware）</span>
+                    <span class="cg-layer-btn__meta">高密度共享 CPU / 動態記憶體彈性分配</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="cg-inspector" id="cg-stack-inspector" aria-live="polite">
+              <div class="cg-inspector__head">
+                <span class="cg-inspector__title" id="cg-ins-title">Shared Host Linux Kernel</span>
+                <span class="ka-tag ka-tag--ok" id="cg-ins-badge">共享核心關鍵差異</span>
+              </div>
+              <p class="cg-inspector__desc" id="cg-ins-desc"></p>
+              <div class="cg-inspector__chips" id="cg-ins-chips"></div>
+            </div>
+          </div>
+
+          <div class="ka-metric-grid" style="margin-top:1rem;">
+            <div class="ka-metric">
+              <div class="ka-metric__label">容器啟動時間</div>
+              <div class="ka-metric__value">&lt; 1 秒</div>
+              <div class="ka-metric__sub">跳過 OS 開機流程，直接啟動行程（VM 需數十秒～數分鐘）</div>
+            </div>
+            <div class="ka-metric">
+              <div class="ka-metric__label">映像檔典型體積</div>
+              <div class="ka-metric__value">15–200 MB</div>
+              <div class="ka-metric__sub">不含整套 Guest OS 與核心（VM 鏡像動輒數 GB）</div>
+            </div>
+            <div class="ka-metric">
+              <div class="ka-metric__label">每台實體機運行 Kernel 數</div>
+              <div class="ka-metric__value">1 顆共享</div>
+              <div class="ka-metric__sub">在 Linux 眼中就是戴上隔離面具與配額帽的普通行程</div>
+            </div>
+          </div>
+
+          <div class="ka-table-wrap" style="margin-top:1rem;">
+            <table class="ka-table">
+              <thead>
+                <tr>
+                  <th>比較維度</th>
+                  <th>虛擬機（VM）</th>
+                  <th>容器（Container）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>隔離層級</strong></td>
+                  <td>硬體層級（每台 VM 擁有獨立的 Guest OS Kernel）</td>
+                  <td>作業系統層級（<strong>共享宿主机 Linux Kernel</strong>）</td>
+                </tr>
+                <tr>
+                  <td><strong>啟動速度</strong></td>
+                  <td>數十秒到數分鐘（需完整開機整個作業系統）</td>
+                  <td>毫秒到數秒（本質就是 fork/exec 一個隔離行程）</td>
+                </tr>
+                <tr>
+                  <td><strong>體積與資源開銷</strong></td>
+                  <td>GB 等級；多份 Guest OS 常駐消耗大量 RAM 與 CPU</td>
+                  <td>數 MB ～ 數百 MB；接近原生行程執行效能</td>
+                </tr>
+                <tr>
+                  <td><strong>安全隔離強度</strong></td>
+                  <td>較強（Kernel 完全獨立，適合不可信多租戶）</td>
+                  <td>較弱（共享 Kernel 攻擊面，需搭配 non-root / Seccomp 或 microVM）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             03. Linux 3 Pillars Interactive Lab
+             ================================================================ -->
+        <section id="sec-linux-pillars" aria-labelledby="heading-pillars">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">03 / Linux Kernel Primitives</span>
+            <h2 id="heading-pillars">容器底層的三大 Linux 核心技術</h2>
+            <p>
+              容器並不是憑空發明的單一黑科技，而是把 Linux 原生已久的三大機制組合在一起。切換下方分頁，親手操作並觀察三個機制的運作方式。
+            </p>
+          </div>
+
+          <div class="ka-card">
+            <div class="ka-tabs" data-ka-tabs role="tablist" aria-label="Linux 核心三大基石實驗">
+              <button type="button" class="ka-tab is-active" data-ka-tab="ns" aria-controls="panel-ns" role="tab">
+                1. Namespaces（決定看見什麼）
+              </button>
+              <button type="button" class="ka-tab" data-ka-tab="cgroups" aria-controls="panel-cgroups" role="tab">
+                2. cgroups v2（決定能用多少）
+              </button>
+              <button type="button" class="ka-tab" data-ka-tab="overlayfs" aria-controls="panel-overlayfs" role="tab">
+                3. OverlayFS（決定檔案長相）
+              </button>
+            </div>
+
+            <!-- Tab 1: Namespaces -->
+            <div id="panel-ns" class="cg-tab-panel" role="tabpanel">
+              <div class="cg-lab-box">
+                <div class="cg-stack-toolbar" style="margin-bottom:0;">
+                  <strong style="font-size:0.9rem;">切換觀察視角（同一台主機，不同 Namespace 看到截然不同的世界）：</strong>
+                  <div class="ka-segmented" id="cg-ns-view-group" role="group" aria-label="Namespaces 視角切換">
+                    <button type="button" class="ka-segmented__btn is-active" data-ns-view="host">宿主机視角 (Host)</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerA">Container A (web-api)</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerB">Container B (redis)</button>
+                  </div>
+                </div>
+
+                <div class="ka-callout ka-callout--tip" aria-live="polite">
+                  <div class="ka-callout__title">當前視角解讀</div>
+                  <p id="cg-ns-summary"></p>
+                </div>
+
+                <div class="cg-ns-grid">
+                  <div class="cg-ns-card">
+                    <div class="cg-ns-card__head">
+                      <span class="cg-ns-card__title">PID Namespace</span>
+                      <span class="ka-tag">行程樹視角</span>
+                    </div>
+                    <ul class="cg-ns-list" id="cg-ns-pid"></ul>
+                  </div>
+
+                  <div class="cg-ns-card">
+                    <div class="cg-ns-card__head">
+                      <span class="cg-ns-card__title">NET Namespace</span>
+                      <span class="ka-tag">網卡與 Port 空間</span>
+                    </div>
+                    <ul class="cg-ns-list" id="cg-ns-net"></ul>
+                  </div>
+
+                  <div class="cg-ns-card">
+                    <div class="cg-ns-card__head">
+                      <span class="cg-ns-card__title">MNT Namespace</span>
+                      <span class="ka-tag">根目錄掛載點</span>
+                    </div>
+                    <ul class="cg-ns-list" id="cg-ns-mnt"></ul>
+                  </div>
+
+                  <div class="cg-ns-card">
+                    <div class="cg-ns-card__head">
+                      <span class="cg-ns-card__title">UTS / USER / IPC</span>
+                      <span class="ka-tag">主機名稱與權限</span>
+                    </div>
+                    <ul class="cg-ns-list" id="cg-ns-uts"></ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: cgroups v2 -->
+            <div id="panel-cgroups" class="cg-tab-panel" role="tabpanel" hidden>
+              <div class="cg-lab-box">
+                <div class="cg-cg-grid">
+                  <div class="ka-inset" style="display:flex;flex-direction:column;gap:0.95rem;">
+                    <div class="ka-control-group">
+                      <div class="ka-control-head">
+                        <label for="cg-cgroup-limit">Container A 記憶體上限（<code>memory.max</code>）</label>
+                        <span class="ka-control-val" id="cg-cgroup-limit-val">512 MB</span>
+                      </div>
+                      <input type="range" class="ka-range" id="cg-cgroup-limit" min="128" max="1024" step="64" value="512" />
+                    </div>
+
+                    <div class="ka-control-group">
+                      <div class="ka-control-head">
+                        <label for="cg-cgroup-usage">Container A 當前記憶體配置量</label>
+                        <span class="ka-control-val" id="cg-cgroup-usage-val">256 MB</span>
+                      </div>
+                      <input type="range" class="ka-range" id="cg-cgroup-usage" min="64" max="1024" step="32" value="256" />
+                    </div>
+
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                      <button type="button" class="ka-btn ka-btn--danger ka-btn--sm" id="cg-cgroup-leak">
+                        ⚡ 模擬記憶體洩漏 (+128 MB)
+                      </button>
+                      <button type="button" class="ka-btn ka-btn--sm" id="cg-cgroup-reset">
+                        ↺ 重設實驗
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="cg-meter-card">
+                    <div class="cg-meter-head">
+                      <span>Container A (web-api) 記憶體隔離配額</span>
+                      <span class="ka-tag ka-tag--ok" id="cg-cgroup-status">健康運行</span>
+                    </div>
+                    <div class="cg-meter-row">
+                      <div class="cg-meter-head">
+                        <span style="font-size:0.8rem;color:var(--ka-ink-2);">實際使用 / 上限配額</span>
+                        <span class="cg-meter-nums" id="cg-cgroup-meter-text">256 / 512 MB (50%)</span>
+                      </div>
+                      <div class="cg-meter-track">
+                        <div class="cg-meter-fill cg-meter-fill--ok" id="cg-cgroup-bar" style="width:50%;"></div>
+                      </div>
+                    </div>
+
+                    <div class="cg-neighbor-grid">
+                      <div class="cg-neighbor-box">
+                        <strong>Neighbor Container B (redis)</strong>
+                        <span>穩定運行 · 128 / 256 MB（未受吵鬧鄰居波及）</span>
+                      </div>
+                      <div class="cg-neighbor-box">
+                        <strong>Host OS 宿主机核心</strong>
+                        <span>系統健康 · 核心記憶體完整受保護</span>
+                      </div>
+                    </div>
+
+                    <div class="ka-log" id="cg-cgroup-log" aria-live="polite"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: OverlayFS -->
+            <div id="panel-overlayfs" class="cg-tab-panel" role="tabpanel" hidden>
+              <div class="cg-lab-box">
+                <div class="cg-ovs-layout">
+                  <div class="ka-inset" style="display:flex;flex-direction:column;gap:0.75rem;">
+                    <strong style="font-size:0.88rem;">對容器內部檔案執行動作，觀察 OverlayFS 如何分層處理：</strong>
+                    <div class="cg-ovs-actions">
+                      <button type="button" class="ka-btn ka-btn--sm" data-ovs-action="read">1. 讀取 /app/server.js（直讀唯讀層）</button>
+                      <button type="button" class="ka-btn ka-btn--warn ka-btn--sm" data-ovs-action="copyup">2. 修改 /etc/app.conf（觸發 Copy-Up）</button>
+                      <button type="button" class="ka-btn ka-btn--sm" data-ovs-action="write">3. 寫入 /tmp/cache.log（寫進可寫層）</button>
+                      <button type="button" class="ka-btn ka-btn--ok ka-btn--sm" data-ovs-action="volume">4. 掛載 Volume 寫入 /data/db（資料持久化）</button>
+                      <button type="button" class="ka-btn ka-btn--danger ka-btn--sm" data-ovs-action="recreate">5. 刪除並重建容器（檢驗哪些資料消失）</button>
+                    </div>
+                    <div class="ka-log" id="cg-ovs-log" aria-live="polite"></div>
+                  </div>
+
+                  <div class="cg-ovs-stack">
+                    <div class="cg-ovs-layer">
+                      <div class="cg-ovs-layer__head">
+                        <span class="cg-ovs-layer__title">merged（容器內看到的單一 / 目錄）</span>
+                        <span class="ka-tag ka-tag--info">統一視圖</span>
+                      </div>
+                      <div class="cg-ovs-files" id="cg-ovs-merged-files"></div>
+                    </div>
+
+                    <div class="cg-ovs-layer is-rw" id="cg-ovs-layer-upper">
+                      <div class="cg-ovs-layer__head">
+                        <span class="cg-ovs-layer__title">upperdir（Container R/W 可寫層 · Copy-on-Write）</span>
+                        <span class="ka-tag ka-tag--accent">隨容器刪除而消失</span>
+                      </div>
+                      <div class="cg-ovs-files" id="cg-ovs-upper-files"></div>
+                    </div>
+
+                    <div class="cg-ovs-layer">
+                      <div class="cg-ovs-layer__head">
+                        <span class="cg-ovs-layer__title">lowerdir（Image 唯讀層 × 3 · 永不修改）</span>
+                        <span class="ka-tag">Read-Only 共享快取</span>
+                      </div>
+                      <div class="cg-ovs-files">
+                        <span class="cg-file-chip">L3: /app/server.js, /etc/app.conf</span>
+                        <span class="cg-file-chip">L2: node:22 runtime</span>
+                        <span class="cg-file-chip">L1: alpine base (/bin/sh)</span>
+                      </div>
+                    </div>
+
+                    <div class="cg-ovs-layer is-volume" id="cg-ovs-layer-volume">
+                      <div class="cg-ovs-layer__head">
+                        <span class="cg-ovs-layer__title">Volume（獨立持久化資料卷 · 繞過 OverlayFS）</span>
+                        <span class="ka-tag ka-tag--ok">跨容器存活</span>
+                      </div>
+                      <div class="cg-ovs-files" id="cg-ovs-volume-files"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             04. Core Terminology & Lifecycle Playback
+             ================================================================ -->
+        <section id="sec-lifecycle" aria-labelledby="heading-lifecycle">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">04 / Core Concepts &amp; Lifecycle</span>
+            <h2 id="heading-lifecycle">四個核心名詞與生命週期動畫</h2>
+            <p>
+              剛接觸容器時最容易搞混 <code>Dockerfile</code>、<code>Image</code>、<code>Container</code> 與 <code>Registry</code> 的邊界。按下播放或單步切換，看這四個名詞如何串成完整交付流。
+            </p>
+          </div>
+
+          <div class="ka-card">
+            <div id="cg-lifecycle-playback"></div>
+
+            <div class="ka-stage">
+              <div class="ka-legend">
+                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-accent)"></span>Dockerfile 藍圖</span>
+                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-info)"></span>唯讀 Image</span>
+                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-warn)"></span>Registry 倉庫</span>
+                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-ok)"></span>運行中 Container</span>
+              </div>
+
+              <div class="ka-canvas-wrap">
+                <canvas id="cg-lifecycle-canvas" height="250" aria-label="容器生命週期動畫畫布：Dockerfile 到 Image、Registry 與 Container"></canvas>
+              </div>
+
+              <div class="ka-narrative" id="cg-nar-box" aria-live="polite">
+                <div class="ka-narrative__head">
+                  <div class="ka-narrative__title-wrap">
+                    <span class="ka-narrative__step" id="cg-nar-step">STEP 1 / 5</span>
+                    <span class="ka-narrative__title" id="cg-nar-title">步驟標題</span>
+                  </div>
+                  <span class="ka-tag ka-tag--accent" id="cg-nar-badge">1 / 5</span>
+                </div>
+                <p class="ka-narrative__desc" id="cg-nar-desc"></p>
+                <div class="ka-narrative__impact" id="cg-nar-impact"></div>
+              </div>
+
+              <div class="ka-log" id="cg-lifecycle-log" style="margin-top:0.85rem;"></div>
+            </div>
+          </div>
+
+          <div class="ka-grid-2" style="margin-top:1.1rem;">
+            <div class="ka-code" data-ka-copy>
+              <div class="ka-code__bar">
+                <span class="ka-code__title">Dockerfile（依層變動頻率由低到高排列）</span>
+              </div>
+              <div class="ka-code__body">
+<pre><code><span class="tok-cmt"># 1. 基底環境層（最常命中快取）</span>
+<span class="tok-kw">FROM</span> <span class="tok-str">node:22-alpine</span>
+<span class="tok-kw">WORKDIR</span> /app
+
+<span class="tok-cmt"># 2. 相依套件層（僅在 lockfile 更新時重跑）</span>
+<span class="tok-kw">COPY</span> package*.json ./
+<span class="tok-kw">RUN</span> npm ci --omit=dev
+
+<span class="tok-cmt"># 3. 應用程式碼層 ＋ 切換非特權使用者</span>
+<span class="tok-kw">COPY</span> . .
+<span class="tok-kw">USER</span> <span class="tok-type">node</span>
+<span class="tok-kw">EXPOSE</span> <span class="tok-num">3000</span>
+<span class="tok-kw">CMD</span> [<span class="tok-str">"node"</span>, <span class="tok-str">"server.js"</span>]</code></pre>
+              </div>
+            </div>
+
+            <div class="ka-code" data-ka-copy>
+              <div class="ka-code__bar">
+                <span class="ka-code__title">日常生命週期常用指令速查</span>
+              </div>
+              <div class="ka-code__body">
+<pre><code><span class="tok-cmt"># 建置唯讀映像檔（Dockerfile → Image）</span>
+<span class="tok-fn">docker build</span> -t web-api:v1.0 .
+
+<span class="tok-cmt"># 啟動容器、映射埠號並限制記憶體 512MB</span>
+<span class="tok-fn">docker run</span> -d --name api-1 -p 8080:3000 -m 512m web-api:v1.0
+
+<span class="tok-cmt"># 檢視運行實例、即時日誌與進入除錯</span>
+<span class="tok-fn">docker ps</span>
+<span class="tok-fn">docker logs</span> -f api-1
+<span class="tok-fn">docker exec</span> -it api-1 sh</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             05. OCI Ecosystem & K8s Bridge
+             ================================================================ -->
+        <section id="sec-ecosystem" aria-labelledby="heading-ecosystem">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">05 / OCI Ecosystem &amp; Orchestration</span>
+            <h2 id="heading-ecosystem">整個容器生態系的分工：Docker ≠ 容器的全部</h2>
+            <p>
+              容器早已透過 <strong>OCI（Open Container Initiative）</strong> 完全標準化，任何一家廠商都能彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
+            </p>
+          </div>
+
+          <div class="cg-eco-grid">
+            <div class="cg-eco-stack" id="cg-eco-stack">
+              <button type="button" class="cg-eco-layer" data-eco-layer="orchestration" aria-pressed="false">
+                <span>
+                  <span class="cg-eco-layer__num">LAYER 4 · 開發與編排層</span><br />
+                  <span class="cg-eco-layer__name">Docker / Podman / Compose / Kubernetes</span>
+                </span>
+                <span class="cg-eco-layer__tools">CLI · 編排</span>
+              </button>
+
+              <button type="button" class="cg-eco-layer is-active" data-eco-layer="highlevel" aria-pressed="true">
+                <span>
+                  <span class="cg-eco-layer__num">LAYER 3 · 高階 Container Runtime</span><br />
+                  <span class="cg-eco-layer__name">containerd / CRI-O</span>
+                </span>
+                <span class="cg-eco-layer__tools">CRI 標準</span>
+              </button>
+
+              <button type="button" class="cg-eco-layer" data-eco-layer="oci" aria-pressed="false">
+                <span>
+                  <span class="cg-eco-layer__num">LAYER 2 · 底層 OCI Runtime</span><br />
+                  <span class="cg-eco-layer__name">runc / crun</span>
+                </span>
+                <span class="cg-eco-layer__tools">OCI Spec</span>
+              </button>
+
+              <button type="button" class="cg-eco-layer" data-eco-layer="kernel" aria-pressed="false">
+                <span>
+                  <span class="cg-eco-layer__num">LAYER 1 · Linux Kernel</span><br />
+                  <span class="cg-eco-layer__name">Namespaces + cgroups + OverlayFS</span>
+                </span>
+                <span class="cg-eco-layer__tools">Syscalls</span>
+              </button>
+            </div>
+
+            <aside class="cg-eco-detail" aria-live="polite">
+              <div>
+                <span class="ka-eyebrow" id="cg-eco-eyebrow">LAYER 3</span>
+                <h3 id="cg-eco-title">containerd / CRI-O</h3>
+                <p id="cg-eco-desc"></p>
+              </div>
+              <div class="cg-eco-meta">
+                <div class="cg-eco-meta-box">
+                  <span>遵循標準 / 介面</span>
+                  <strong id="cg-eco-spec"></strong>
+                </div>
+                <div class="cg-eco-meta-box">
+                  <span>核心職責定位</span>
+                  <strong id="cg-eco-role"></strong>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div class="ka-callout ka-callout--tip cg-bridge-callout">
+            <div>
+              <div class="ka-callout__title">往下一步邁進：當容器從 1 台機器變成 100 台伺服器</div>
+              <p>
+                單機用 <code>docker run</code> 或 <code>docker compose</code> 很順手；但若需要跨節點自動排程、滾動更新、健康檢查自癒與流量導流，就會由 <strong>Kubernetes</strong> 透過 CRI 呼叫 <code>containerd</code>，將容器包成 <strong>Pod</strong> 管理。
+              </p>
+            </div>
+            <a class="ka-btn ka-btn--primary ka-btn--sm" href="https://beexify.github.io/k8s-guide/01-cluster-and-pod/index.html">
+              前往 K8s 第 1 課：叢集與 Pod →
+            </a>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             06. Common Misconceptions & Checklists
+             ================================================================ -->
+        <section id="sec-pitfalls" aria-labelledby="heading-pitfalls">
+          <div class="ka-section-head">
+            <span class="ka-eyebrow">06 / Practical Pitfalls</span>
+            <h2 id="heading-pitfalls">初學常見誤區與實戰檢查清單</h2>
+            <p>
+              點擊展開四個上線前最常踩到的觀念陷阱，避免資料蒸發或誤把容器當成天然沙盒。
+            </p>
+          </div>
+
+          <div>
+            <details class="ka-accordion" open>
+              <summary>1. 容器裡的資料為什麼預設會隨刪除消失？（Ephemeral 特性）</summary>
+              <div class="ka-accordion__body">
+                <p>
+                  容器內修改或寫入的檔案預設存放在輕量的可寫層（<code>upperdir</code>），它與容器實例綁定生死；一旦執行 <code>docker rm</code> 或在 Kubernetes 重建 Pod，該層資料會全部清空。資料庫檔案（PostgreSQL / Redis）或使用者上傳檔案，務必掛載獨立的 <strong>Volume</strong> 或 <strong>Bind Mount</strong>，讓資料生命週期脫離容器本體。
+                </p>
+              </div>
+            </details>
+
+            <details class="ka-accordion">
+              <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
+              <div class="ka-accordion__body">
+                <p>
+                  Linux 容器需要直接呼叫 Linux Kernel 的 Namespaces 與 cgroups 系統呼叫；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一顆極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
+                </p>
+              </div>
+            </details>
+
+            <details class="ka-accordion">
+              <summary>3. 放進容器執行就代表自動安全、不怕被駭嗎？</summary>
+              <div class="ka-accordion__body">
+                <p>
+                  並不是。因為所有容器共享同一顆宿主机 Kernel，若容器預設以 <code>root</code>（UID 0）運行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
+                </p>
+              </div>
+            </details>
+
+            <details class="ka-accordion">
+              <summary>4. 什麼情況下反而應該選 VM 或 microVM（Firecracker / Kata）？</summary>
+              <div class="ka-accordion__body">
+                <p>
+                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、線上程式碼判題系統、AI 代理程式執行沙盒），或是需要跑與宿主机完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
+                </p>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="ka-pager-mount"></div>
+  <div id="ka-footer-mount"></div>
+
+  <script src="../../data/topics.js"></script>
+  <script src="../../site.config.js"></script>
+  <script src="https://beexify.github.io/framework/v1/registry.js"></script>
+  <script src="https://beexify.github.io/framework/v1/ka.js"></script>
+  <script src="./simulator.js"></script>
+</body>
+</html>
