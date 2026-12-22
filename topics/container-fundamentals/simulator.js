@@ -31,7 +31,7 @@
       title: 'Guest OS（獨立作業系統與 Kernel）',
       badge: '主要負擔來源',
       badgeClass: 'ka-tag--warn',
-      desc: '每台 VM 都要運行一整套完整的作業系統與獨立 Kernel（動輒數 GB 磁碟與數百 MB～GB 常駐 RAM），開機流程包含 BIOS/UEFI、Kernel 初始化與 systemd 服務啟動。',
+      desc: '每台 VM 都要執行一整套完整的作業系統與獨立 Kernel（動輒數 GB 磁碟與數百 MB～GB 常駐 RAM），開機流程包含 BIOS/UEFI、Kernel 初始化與 systemd 服務啟動。',
       chips: ['磁碟體積：數 GB 起跳', '開機延遲：數十秒～數分鐘', '安全特性：Kernel 獨立，漏洞較不易直接波及宿主機']
     },
     'vm-hypervisor': {
@@ -67,7 +67,7 @@
       badge: '共享核心關鍵差異',
       badgeClass: 'ka-tag--ok',
       desc: '所有容器都直接向同一顆宿主機 Linux Kernel 發起系統呼叫（Syscall）。這帶來接近原生行程的 I/O 與 CPU 效能，但也意味著所有容器必須與宿主機共享核心安全邊界（因此生產環境會搭配 non-root、Seccomp 或 microVM 加強防護）。',
-      chips: ['Syscall：直達宿主機核心', '資源效率：單機可高密度運行數百個容器', '安全提醒：需注意 Kernel 共享面的權限收斂']
+      chips: ['Syscall：直達宿主機核心', '資源效率：單機可高密度執行數百個容器', '安全提醒：需注意 Kernel 共享面的權限收斂']
     },
     'ct-hardware': {
       title: '實體硬體（CPU / RAM / Disk / NIC）',
@@ -151,7 +151,7 @@
       net: [
         { label: '網卡裝置', val: 'eth0 (192.168.1.10) + docker0 (172.17.0.1)' },
         { label: '對外映射', val: 'Host :8080 → vethA:3000' },
-        { label: '視角範圍', val: '可監聽與管理所有虛擬網橋與容器流量' }
+        { label: '視角範圍', val: '可監聽與管理所有虛擬橋接器與容器流量' }
       ],
       mnt: [
         { label: '根目錄（/）', val: '/（宿主機真實 Ubuntu / Alpine 檔案系統）' },
@@ -188,7 +188,7 @@
       ]
     },
     containerB: {
-      summary: 'Container B（redis）同時在同台主機運行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 loopback 介面與專屬根目錄，彼此完全不會踩到 Port 或檔案衝突。',
+      summary: 'Container B（redis）同時在同台主機執行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 loopback 介面與專屬根目錄，彼此完全不會發生 Port 或檔案衝突。',
       pids: [
         { pid: 'PID 1', proc: 'redis-server *:6379（Host 上的 4890）', ns: 'pid:[4026532512]' },
         { pid: '隱藏', proc: 'Container A (node server.js)', ns: '不可見', muted: true },
@@ -197,7 +197,7 @@
       net: [
         { label: '獨立網卡', val: 'eth0 (172.17.0.3/16) + lo (127.0.0.1)' },
         { label: '監聽 Port', val: '0.0.0.0:6379（獨立網路堆疊）' },
-        { label: '連通方式', val: '需透過同個橋接網段 172.17.0.3 互通' }
+        { label: '連通方式', val: '需透過同個橋接網段（172.17.0.0/16）的 IP 172.17.0.3 互通' }
       ],
       mnt: [
         { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Redis 7 二進位檔）' },
@@ -332,7 +332,7 @@
       } else {
         meterBar.classList.add('cg-meter-fill--ok');
         statusBadge.className = 'ka-tag ka-tag--ok';
-        statusBadge.textContent = '健康運行（配額內）';
+        statusBadge.textContent = '健康運作（配額內）';
       }
     }
 
@@ -360,6 +360,10 @@
         logEl.innerHTML = logs.map(esc).join('<br />');
         updateMeter(null);
       });
+    }
+
+    if (logEl) {
+      logEl.innerHTML = logs.map(esc).join('<br />');
     }
 
     updateMeter(null);
@@ -432,7 +436,7 @@
 
       if (volumeFilesEl) {
         volumeFilesEl.innerHTML = state.volumeMounted
-          ? '<span class="cg-file-chip cg-file-chip--persist">pgdata:/data/db（已保存 ' + state.volumeRecords + ' 筆，獨立於容器壽命）</span>'
+          ? '<span class="cg-file-chip cg-file-chip--persist">app-data:/data/db（已保存 ' + state.volumeRecords + ' 筆，獨立於容器壽命）</span>'
           : '<span class="cg-file-chip">尚未寫入外部 Volume</span>';
       }
 
@@ -487,7 +491,7 @@
       title: 'Step 1 · 撰寫 Dockerfile（純文字藍圖）',
       badge: '1 / 5 · 定義食譜',
       narrativeTone: '',
-      desc: '工程師以純文字撰寫 Dockerfile，宣告基礎映像檔（FROM）、系統套件安裝（RUN）、程式碼複製（COPY）與啟動命令（CMD）。此時尚未產生任何映像檔或運行行程。',
+      desc: '工程師以純文字撰寫 Dockerfile，宣告基底映像檔（FROM）、系統套件安裝（RUN）、程式碼複製（COPY）與啟動指令（CMD）。此時尚未產生任何映像檔或執行中行程。',
       impact: '關鍵心法：把容易變動的程式碼 COPY 放在靠後面的指令，才能最大化善用後續的 Layer Cache。',
       log: '$ vim Dockerfile   # FROM node:22-alpine -> WORKDIR /app -> COPY package*.json -> RUN npm ci -> COPY . .'
     },
@@ -495,7 +499,7 @@
       title: 'Step 2 · docker build 打包唯讀 Image（分層快取）',
       badge: '2 / 5 · 不可變產物',
       narrativeTone: '',
-      desc: 'BuildKit 依序執行 Dockerfile 每行指令並產出對應的唯讀檔案層（Layer）。若基礎層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
+      desc: 'BuildKit 依序執行 Dockerfile 每行指令並產出對應的唯讀檔案層（Layer）。若基底層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
       impact: '重要特性：Image 建置完成後所有檔案層皆為唯讀（Read-Only），確保測試與正式環境拿到完全一致的位元組。',
       log: '$ docker build -t ghcr.io/beexify/web-api:v1.0 .   # [CACHED 2/4] -> exporting layers sha256:9f4c... done'
     },
@@ -503,8 +507,8 @@
       title: 'Step 3 · docker push 上傳至 Registry（映像檔倉庫）',
       badge: '3 / 5 · 分發與共享',
       narrativeTone: '',
-      desc: '將建置好的 Image 推送至 Registry（如 Docker Hub、GHCR、AWS ECR）。Registry 會比對內容雜湊（Digest），遠端已存在的基礎層會自動跳過上傳，只傳輸有變更的頂層。',
-      impact: '工程效益：一次建置（Build Once），任何有權限的伺服器、CI/CD 或 Kubernetes 節點都能拉取同一份 Digest（雜湊摘要）對應的映像檔。',
+      desc: '將建置好的 Image 推送至 Registry（如 Docker Hub、GHCR、AWS ECR）。Registry 會比對內容雜湊（Digest），遠端已存在的基底層會自動跳過上傳，只傳輸有變更的頂層。',
+      impact: '工程效益：一次建置（Build Once），任何有權限的伺服器、CI/CD 或 Kubernetes 節點都能拉取同一份 Digest 對應的映像檔。',
       log: '$ docker push ghcr.io/beexify/web-api:v1.0   # Layer already exists (base) -> pushed app layer sha256:9f4c'
     },
     {
@@ -512,14 +516,14 @@
       badge: '4 / 5 · 執行中實例',
       narrativeTone: 'ok',
       desc: '目標主機拉取 Image 後，Container Runtime 在唯讀層最上方掛上一層空白的輕量可寫層（Container R/W Layer），並建立 Namespaces 與 cgroups 限制後啟動行程。',
-      impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是實際運行在記憶體裡的 Instance。',
+      impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是實際執行在記憶體裡的 Instance。',
       log: '$ docker run -d --name api-1 -p 8080:3000 -m 512m ghcr.io/beexify/web-api:v1.0   # Up (PID 1 isolated)'
     },
     {
       title: 'Step 5 · 同主機啟動多個容器實例，共享同一份唯讀 Image 層',
       badge: '5 / 5 · 零重複空間',
       narrativeTone: 'ok',
-      desc: '當需要橫向水平擴展（例如起 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
+      desc: '當需要水平擴展（例如起 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
       impact: '擴展銜接：當實例跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）排程管理。',
       log: '$ docker run -d --name api-2 ... && docker run -d --name api-3 ...   # 3 containers sharing 1 read-only base'
     }
@@ -640,7 +644,7 @@
         {
           id: 'image',
           title: 'Image（唯讀）',
-          sub: '多層不可變模板',
+          sub: '多層不可變範本',
           shortChip: '3 層 Read-Only',
           lines: ['Layer 3: app v1.0', 'Layer 2: node:22', 'Layer 1: alpine base'],
           activeAt: 1,
@@ -896,7 +900,7 @@
     orchestration: {
       eyebrow: 'LAYER 4 · 開發體驗與多機編排層',
       title: 'Docker CLI / Podman / Docker Compose / Kubernetes',
-      desc: '人類與工程團隊最常接觸的介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令。',
+      desc: '人類與工程團隊最常接觸的介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令（其中 Podman 採無 Daemon 架構，會直接呼叫底層 crun／runc）。',
       spec: 'Docker API / Compose Spec / K8s CRI',
       role: '開發者入口與叢集排程編排'
     },

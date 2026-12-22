@@ -100,7 +100,7 @@
       shortTitle: '04 網路與 Volume',
       title: '容器網路與資料持久化：Bridge / Host / Volume / Bind Mount',
       enTitle: 'Networking & Storage',
-      zhTitle: 'veth pair、虛擬網橋 NAT 與 Volume 生命週期分離',
+      zhTitle: 'veth pair、虛擬橋接器 NAT 與 Volume 生命週期分離',
       subtitle: '看懂容器彼此怎麼用名字互通，以及資料庫為什麼不能只寫在容器可寫層',
       summary:
         '未來擴充預告：動畫拆解 Bridge 網路封包流向、Port Mapping 與 Volume / Bind Mount / tmpfs 三種掛載模式。',

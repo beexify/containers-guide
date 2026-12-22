@@ -39,7 +39,7 @@
 
         <div class="ka-formula" style="margin-top:1.25rem;">
           <span class="ka-formula__label">核心公式</span>
-          <span>容器的本質 ＝ 共享主機 Kernel 的獨立行程 ＋ Namespaces（視角隔離）＋ cgroups（資源上限）＋ OverlayFS（分層檔案系統）</span>
+          <span>容器的本質 ＝ 共享宿主機 Kernel 的獨立行程 ＋ Namespaces（視角隔離）＋ cgroups（資源上限）＋ OverlayFS（分層檔案系統）</span>
         </div>
 
         <div class="ka-hero__actions">
@@ -100,7 +100,7 @@
           <div class="ka-callout ka-callout--info" style="margin-top:1rem;">
             <div class="ka-callout__title">核心價值：消除「環境差異」與「相依污染」</div>
             <p>
-              傳統部署交付的是「原始碼 ＋ 一份冗長的人工安裝手冊」；容器化交付的則是「已把執行環境與相依套件全部封裝完畢、直接開箱即跑的唯讀映像檔」。
+              傳統部署交付的是「原始碼 ＋ 一份冗長的人工安裝手冊」；容器化交付的則是「已把執行環境與相依套件全部封裝完畢、開箱即用的唯讀映像檔」。
             </p>
           </div>
         </section>
@@ -240,9 +240,9 @@
 
           <div class="ka-metric-grid" style="margin-top:1rem;">
             <div class="ka-metric">
-              <div class="ka-metric__label">容器啟動時間</div>
+              <div class="ka-metric__label">容器典型啟動時間</div>
               <div class="ka-metric__value">&lt; 1 秒</div>
-              <div class="ka-metric__sub">跳過 OS 開機流程，直接啟動行程（VM 需數十秒～數分鐘）</div>
+              <div class="ka-metric__sub">跳過 OS 開機流程，行程建立通常在 1 秒內（含應用初始化則為毫秒～數秒；VM 需數十秒～數分鐘）</div>
             </div>
             <div class="ka-metric">
               <div class="ka-metric__label">映像檔典型體積</div>
@@ -250,7 +250,7 @@
               <div class="ka-metric__sub">不含整套 Guest OS 與核心（VM 映像檔動輒數 GB）</div>
             </div>
             <div class="ka-metric">
-              <div class="ka-metric__label">每台實體機運行 Kernel 數</div>
+              <div class="ka-metric__label">每台實體機執行的 Kernel 數</div>
               <div class="ka-metric__value">1 顆共享</div>
               <div class="ka-metric__sub">在 Linux 眼中就是戴上隔離面具與配額帽的普通行程</div>
             </div>
@@ -329,7 +329,7 @@
                 </div>
 
                 <div class="ka-callout ka-callout--tip" aria-live="polite">
-                  <div class="ka-callout__title">當前視角解讀</div>
+                  <div class="ka-callout__title">目前視角解讀</div>
                   <p id="cg-ns-summary"></p>
                 </div>
 
@@ -384,7 +384,7 @@
 
                     <div class="ka-control-group">
                       <div class="ka-control-head">
-                        <label for="cg-cgroup-usage">Container A 當前記憶體配置量</label>
+                        <label for="cg-cgroup-usage">Container A 目前記憶體配置量</label>
                         <span class="ka-control-val" id="cg-cgroup-usage-val">256 MB</span>
                       </div>
                       <input type="range" class="ka-range" id="cg-cgroup-usage" min="64" max="1024" step="32" value="256" />
@@ -403,7 +403,7 @@
                   <div class="cg-meter-card">
                     <div class="cg-meter-head">
                       <span>Container A（web-api）記憶體隔離配額</span>
-                      <span class="ka-tag ka-tag--ok" id="cg-cgroup-status">健康運行</span>
+                      <span class="ka-tag ka-tag--ok" id="cg-cgroup-status">健康運作（配額內）</span>
                     </div>
                     <div class="cg-meter-row">
                       <div class="cg-meter-head">
@@ -418,7 +418,7 @@
                     <div class="cg-neighbor-grid">
                       <div class="cg-neighbor-box">
                         <strong>Neighbor Container B（redis）</strong>
-                        <span>穩定運行 · 128 / 256 MB（未受吵鬧鄰居波及）</span>
+                        <span>穩定運作 · 128 / 256 MB（未受吵鬧鄰居波及）</span>
                       </div>
                       <div class="cg-neighbor-box">
                         <strong>Host OS 宿主機核心</strong>
@@ -511,7 +511,7 @@
                 <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-accent)"></span>Dockerfile 藍圖</span>
                 <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-info)"></span>唯讀 Image</span>
                 <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-warn)"></span>Registry 倉庫</span>
-                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-ok)"></span>運行中 Container</span>
+                <span class="ka-legend__item"><span class="ka-legend__swatch" style="background:var(--ka-ok)"></span>執行中 Container</span>
               </div>
 
               <div class="ka-canvas-wrap">
@@ -544,7 +544,7 @@
 <span class="tok-kw">FROM</span> <span class="tok-str">node:22-alpine</span>
 <span class="tok-kw">WORKDIR</span> /app
 
-<span class="tok-cmt"># 2. 相依套件層（僅在 lockfile 更新時重跑）</span>
+<span class="tok-cmt"># 2. 相依套件層（僅在 package.json 或 lockfile 更新時重跑）</span>
 <span class="tok-kw">COPY</span> package*.json ./
 <span class="tok-kw">RUN</span> npm ci --omit=dev
 
@@ -564,10 +564,10 @@
 <pre><code><span class="tok-cmt"># 建置唯讀映像檔（Dockerfile → Image）</span>
 <span class="tok-fn">docker build</span> -t web-api:v1.0 .
 
-<span class="tok-cmt"># 啟動容器、映射 Port 並限制記憶體 512MB</span>
+<span class="tok-cmt"># 啟動容器、映射 Port 並限制記憶體 512 MB</span>
 <span class="tok-fn">docker run</span> -d --name api-1 -p 8080:3000 -m 512m web-api:v1.0
 
-<span class="tok-cmt"># 檢視運行實例、即時 Log 與進入除錯</span>
+<span class="tok-cmt"># 檢視執行中實例、即時 Log 與進入除錯</span>
 <span class="tok-fn">docker ps</span>
 <span class="tok-fn">docker logs</span> -f api-1
 <span class="tok-fn">docker exec</span> -it api-1 sh</code></pre>
@@ -681,7 +681,7 @@
               <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  Linux 容器需要直接呼叫 Linux Kernel 的 Namespaces 與 cgroups 系統呼叫；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一顆極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
+                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心原語（機制）；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一顆極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
                 </p>
               </div>
             </details>
@@ -690,7 +690,7 @@
               <summary>3. 放進容器執行就代表自動安全、不怕被駭嗎？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  並不是。因為所有容器共享同一顆宿主機 Kernel，若容器預設以 <code>root</code>（UID 0）運行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
+                  並不是。因為所有容器共享同一顆宿主機 Kernel，若容器預設以 <code>root</code>（UID 0）執行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
                 </p>
               </div>
             </details>
@@ -699,7 +699,7 @@
               <summary>4. 什麼情況下反而應該選 VM 或 microVM（Firecracker / Kata）？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、線上程式評測系統（Online Judge）、AI 代理程式執行沙盒），或是需要跑與宿主機完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
+                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、Online Judge 線上程式評測系統、AI 代理程式執行沙盒），或是需要跑與宿主機完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
                 </p>
               </div>
             </details>
