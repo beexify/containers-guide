@@ -17,21 +17,21 @@
   }
 
   /* ========================================================================
-     1. VM vs. Container Interactive Layer Stack
+     1. VM vs Container Interactive Layer Stack
      ======================================================================== */
   var STACK_LAYERS = {
     'vm-app': {
       title: 'App + Bins/Libs（VM 內應用程式層）',
       badge: '虛擬機 · 應用層',
       badgeClass: 'ka-tag--accent',
-      desc: '應用程式與相依套件打包在一起，跑在各自專屬的 Guest OS 之上。雖然彼此隔離，但下方的整套 Guest OS 必須完整開機並占用額外記憶體。',
-      chips: ['隔離層級：Guest OS 內部', '啟動耗時：依賴下方 Guest OS 開機完成', '適用場景：需要獨立作業系統核心（如 Windows + Linux 混跑）']
+      desc: '應用程式與相依套件打包在一起，跑在各自專屬的 Guest OS 之上。雖然彼此隔離，但下方的整套 Guest OS 必須完整開機並佔用額外記憶體。',
+      chips: ['隔離層級：Guest OS 內部', '啟動耗時：依賴下方 Guest OS 開機完成', '適用情境：需要獨立作業系統核心（如 Windows + Linux 混跑）']
     },
     'vm-guest': {
       title: 'Guest OS（獨立作業系統與 Kernel）',
-      badge: '主要開銷來源',
+      badge: '主要負擔來源',
       badgeClass: 'ka-tag--warn',
-      desc: '每台 VM 都要運行一整套完整的作業系統與獨立 Kernel（動輒數 GB 磁碟與數百 MB～GB 常駐 RAM），開機流程包含 BIOS/UEFI、Kernel 初始化與 Systemd 服務啟動。',
+      desc: '每台 VM 都要運行一整套完整的作業系統與獨立 Kernel（動輒數 GB 磁碟與數百 MB～GB 常駐 RAM），開機流程包含 BIOS/UEFI、Kernel 初始化與 systemd 服務啟動。',
       chips: ['磁碟體積：數 GB 起跳', '開機延遲：數十秒～數分鐘', '安全特性：Kernel 獨立，漏洞較不易直接波及宿主機']
     },
     'vm-hypervisor': {
@@ -39,13 +39,13 @@
       badge: '硬體虛擬化層',
       badgeClass: 'ka-tag--info',
       desc: '透過 CPU 硬體輔助虛擬化指令（Intel VT-x / AMD-V），把實體 CPU、記憶體與網路卡切分成多份虛擬硬體裝置交給各台 Guest OS。',
-      chips: ['隔離邊界：硬體層級虛擬化', '額外損耗：I/O 模擬與雙層排程開銷', '強項：極強的多租戶安全邊界']
+      chips: ['隔離邊界：硬體層級虛擬化', '額外損耗：I/O 模擬與雙層排程負擔', '強項：極強的多租戶安全邊界']
     },
     'vm-hardware': {
-      title: 'Host OS ＋ 實體硬體（CPU / RAM / NIC）',
+      title: '實體硬體（Type-2 架構另含 Host OS）',
       badge: '底層基礎設施',
       badgeClass: 'ka-tag',
-      desc: '最底層的實體伺服器硬體資源。在傳統 VM 架構中，這些硬體資源被切分為數份虛擬機器，閒置記憶體無法像容器一樣彈性動態收回。',
+      desc: '最底層的實體伺服器硬體資源。在傳統 VM 架構中，這些硬體資源被切分為數份虛擬機，閒置記憶體多以靜態預留為主，較難像容器那樣低負擔地動態共享與收回。',
       chips: ['資源配置：偏靜態預留為主', '密度上限：受限於多份 Guest OS 基礎消耗']
     },
     'ct-app': {
@@ -53,21 +53,21 @@
       badge: '容器 · 唯讀映像檔 ＋ 可寫層',
       badgeClass: 'ka-tag--ok',
       desc: '只打包應用程式與必要的系統函式庫（通常僅數十 MB），完全不帶作業系統核心。兩個容器共用底層同一份唯讀映像檔層時，磁碟也只需存一份。',
-      chips: ['體積範圍：數 MB ～ 數百 MB', '啟動時間：毫秒至數秒', '核心本質：Linux 宿主机上被隔離的普通行程']
+      chips: ['體積範圍：數 MB ～ 數百 MB', '啟動時間：毫秒至數秒', '核心本質：Linux 宿主機上被隔離的普通行程']
     },
     'ct-runtime': {
       title: 'Container Runtime（containerd / runc）',
       badge: '輕量控制與建立層',
       badgeClass: 'ka-tag--accent',
-      desc: 'Runtime 本身不模擬硬體，也不執行第二個 Kernel。它只負責拉取映像檔、組裝 OverlayFS 檔案系統，並呼叫 Linux Kernel 為容器行程套上 Namespaces 與 cgroups 限制；容器啟動後常駐開銷極低。',
-      chips: ['職責：配置隔離環境後啟動行程', '標準規範：OCI Runtime Spec / CRI', '無 Guest OS：零額外作業系統開機時間']
+      desc: 'Runtime 本身不模擬硬體，也不執行第二個 Kernel。它只負責拉取映像檔、組裝 OverlayFS 檔案系統，並呼叫 Linux Kernel 為容器行程套上 Namespaces 與 cgroups 限制；容器啟動後常駐負擔極低。',
+      chips: ['職責：建立隔離環境後啟動行程', '標準規範：OCI Runtime Spec / CRI', '無 Guest OS：零額外作業系統開機時間']
     },
     'ct-kernel': {
       title: 'Shared Host Linux Kernel（所有容器共享核心）',
       badge: '共享核心關鍵差異',
       badgeClass: 'ka-tag--ok',
-      desc: '所有容器都直接向同一顆宿主机 Linux Kernel 發送 System Call。這帶來接近原生行程的 I/O 與 CPU 效能，但也意味著所有容器必須與宿主机共享核心安全邊界（因此生產環境會搭配 non-root、Seccomp 或 microVM 加強防護）。',
-      chips: ['System Call：直達宿主机核心', '資源效率：單機可高密度運行數百個容器', '安全提醒：需注意 Kernel 共享面的權限收斂']
+      desc: '所有容器都直接向同一顆宿主機 Linux Kernel 發起系統呼叫（Syscall）。這帶來接近原生行程的 I/O 與 CPU 效能，但也意味著所有容器必須與宿主機共享核心安全邊界（因此生產環境會搭配 non-root、Seccomp 或 microVM 加強防護）。',
+      chips: ['Syscall：直達宿主機核心', '資源效率：單機可高密度運行數百個容器', '安全提醒：需注意 Kernel 共享面的權限收斂']
     },
     'ct-hardware': {
       title: '實體硬體（CPU / RAM / Disk / NIC）',
@@ -142,7 +142,7 @@
      ======================================================================== */
   var NS_VIEWS = {
     host: {
-      summary: '在宿主机（Host）眼中，容器沒有神秘外殼：它們就是普通的 Linux 行程（PID 4821 與 PID 4890），只是各自被綁定了不同的 Namespace ID。',
+      summary: '在宿主機（Host）眼中，容器沒有神秘外殼：它們就是普通的 Linux 行程（PID 4821 與 PID 4890），只是各自被綁定了不同的 Namespace ID。',
       pids: [
         { pid: 'PID 1', proc: '/sbin/init (systemd)', ns: 'host ns' },
         { pid: 'PID 4821', proc: 'node /app/server.js (Container A)', ns: 'pid:[4026532401]' },
@@ -154,60 +154,60 @@
         { label: '視角範圍', val: '可監聽與管理所有虛擬網橋與容器流量' }
       ],
       mnt: [
-        { label: '根目錄 (/)', val: '/ (宿主机真實 Ubuntu / Alpine 檔案系統)' },
+        { label: '根目錄（/）', val: '/（宿主機真實 Ubuntu / Alpine 檔案系統）' },
         { label: '容器層位置', val: '/var/lib/containerd/overlayfs/...' },
         { label: '視角範圍', val: '看得到整台主機磁碟與所有容器掛載點' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'prod-node-01' },
-        { label: 'User Mapping', val: 'uid=0(root) 真實宿主机特權' },
+        { label: 'User Mapping', val: 'uid=0(root) 真實宿主機特權' },
         { label: 'IPC 共享記憶體', val: 'Host 全域 IPC 空間' }
       ]
     },
     containerA: {
-      summary: '進入 Container A（web-api）視角後，它看不到宿主机上的 systemd，也看不到旁邊的 Redis：它以為自己是整台主機唯一的 PID 1！',
+      summary: '進入 Container A（web-api）視角後，它看不到宿主機上的 systemd，也看不到旁邊的 Redis：它以為自己是整台主機唯一的 PID 1！',
       pids: [
-        { pid: 'PID 1', proc: 'node /app/server.js (就是 Host 上的 4821)', ns: 'pid:[4026532401]' },
+        { pid: 'PID 1', proc: 'node /app/server.js（就是 Host 上的 4821）', ns: 'pid:[4026532401]' },
         { pid: '隱藏', proc: 'Host systemd 與其他服務', ns: '不可見', muted: true },
         { pid: '隱藏', proc: 'Container B (redis-server)', ns: '不可見', muted: true }
       ],
       net: [
         { label: '獨立網卡', val: 'eth0 (172.17.0.2/16) + lo (127.0.0.1)' },
-        { label: '監聽埠號', val: '0.0.0.0:3000（與其他容器不衝突）' },
+        { label: '監聽 Port', val: '0.0.0.0:3000（與其他容器不衝突）' },
         { label: '視角範圍', val: '看不到 Container B 的 localhost' }
       ],
       mnt: [
-        { label: '根目錄 (/)', val: 'OverlayFS merged（僅含 Node 22 + /app）' },
-        { label: '外掛資料卷', val: '/data/uploads（可選 Volume 掛載）' },
-        { label: '視角範圍', val: '無法讀取宿主机 /etc 或 /home 檔案' }
+        { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Node 22 + /app）' },
+        { label: '外掛 Volume', val: '/data/uploads（可選 Volume 掛載）' },
+        { label: '視角範圍', val: '無法讀取宿主機 /etc 或 /home 檔案' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'web-api-7f9a（獨立主機名稱）' },
-        { label: 'User Namespace', val: '建議映射為 non-root UID 1000' },
+        { label: '執行身分 / User NS', val: '建議以 non-root UID 1000 執行（可搭配 User NS 隔離 UID）' },
         { label: 'IPC 隔離', val: '無法窺探其他容器的共享記憶體' }
       ]
     },
     containerB: {
-      summary: 'Container B（redis）同時在同台主機運行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 迴環網卡與專屬根目錄，彼此完全不會踩到 Port 或檔案衝突。',
+      summary: 'Container B（redis）同時在同台主機運行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 loopback 介面與專屬根目錄，彼此完全不會踩到 Port 或檔案衝突。',
       pids: [
-        { pid: 'PID 1', proc: 'redis-server *:6379 (Host 上的 4890)', ns: 'pid:[4026532512]' },
+        { pid: 'PID 1', proc: 'redis-server *:6379（Host 上的 4890）', ns: 'pid:[4026532512]' },
         { pid: '隱藏', proc: 'Container A (node server.js)', ns: '不可見', muted: true },
         { pid: '隱藏', proc: 'Host OS 其他背景行程', ns: '不可見', muted: true }
       ],
       net: [
         { label: '獨立網卡', val: 'eth0 (172.17.0.3/16) + lo (127.0.0.1)' },
-        { label: '監聽埠號', val: '0.0.0.0:6379（獨立網路堆疊）' },
+        { label: '監聽 Port', val: '0.0.0.0:6379（獨立網路堆疊）' },
         { label: '連通方式', val: '需透過同個橋接網段 172.17.0.3 互通' }
       ],
       mnt: [
-        { label: '根目錄 (/)', val: 'OverlayFS merged（僅含 Redis 7 二進位檔）' },
+        { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Redis 7 二進位檔）' },
         { label: '持久化掛載', val: '/data（掛載自 Volume redis-data）' },
         { label: '視角範圍', val: '無法存取 web-api 的程式碼目錄' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'redis-cache-01' },
-        { label: 'User Namespace', val: 'uid=999(redis) 非特權執行' },
-        { label: 'IPC 隔離', val: '獨立訊號量與訊息佇列空間' }
+        { label: '執行身分 / User NS', val: 'uid=999(redis) 非特權執行（可搭配 User NS 映射）' },
+        { label: 'IPC 隔離', val: '獨立 Semaphore（號誌）與訊息佇列空間' }
       ]
     }
   };
@@ -319,7 +319,7 @@
               usage +
               'MB > memory.max=' +
               limit +
-              'MB (Container B 與 Host OS 毫髮無傷)'
+              'MB（Container B 與 Host OS 毫髮無傷）'
           );
         }
       } else if (ratio >= 0.8) {
@@ -407,7 +407,7 @@
         upperChips.push('<span class="cg-file-chip cg-file-chip--copied">/etc/app.conf (Copy-Up v2)</span>');
       }
       if (state.hasCache) {
-        upperChips.push('<span class="cg-file-chip cg-file-chip--new">/tmp/cache.log (新增)</span>');
+        upperChips.push('<span class="cg-file-chip cg-file-chip--new">/tmp/cache.log（新增）</span>');
       }
       if (upperChips.length === 0) {
         upperChips.push('<span class="cg-file-chip">（空白可寫層 · 尚未修改任何檔案）</span>');
@@ -415,18 +415,18 @@
       upperFilesEl.innerHTML = upperChips.join('');
 
       var mergedChips = [
-        '<span class="cg-file-chip">/bin/sh (來自 Layer 1)</span>',
-        '<span class="cg-file-chip">/usr/local/bin/node (來自 Layer 2)</span>',
-        '<span class="cg-file-chip">/app/server.js (來自 Layer 3)</span>',
+        '<span class="cg-file-chip">/bin/sh（來自 Layer 1）</span>',
+        '<span class="cg-file-chip">/usr/local/bin/node（來自 Layer 2）</span>',
+        '<span class="cg-file-chip">/app/server.js（來自 Layer 3）</span>',
         state.copiedConf
-          ? '<span class="cg-file-chip cg-file-chip--copied">/etc/app.conf (upperdir 覆蓋生效)</span>'
-          : '<span class="cg-file-chip">/etc/app.conf (唯讀預設值)</span>'
+          ? '<span class="cg-file-chip cg-file-chip--copied">/etc/app.conf（upperdir 覆蓋生效）</span>'
+          : '<span class="cg-file-chip">/etc/app.conf（唯讀預設值）</span>'
       ];
       if (state.hasCache) {
         mergedChips.push('<span class="cg-file-chip cg-file-chip--new">/tmp/cache.log</span>');
       }
       if (state.volumeMounted) {
-        mergedChips.push('<span class="cg-file-chip cg-file-chip--persist">/data/db (' + state.volumeRecords + ' 筆資料)</span>');
+        mergedChips.push('<span class="cg-file-chip cg-file-chip--persist">/data/db（' + state.volumeRecords + ' 筆資料）</span>');
       }
       mergedFilesEl.innerHTML = mergedChips.join('');
 
@@ -446,7 +446,7 @@
         btn.addEventListener('click', function () {
           var act = btn.getAttribute('data-ovs-action');
           if (act === 'read') {
-            pushLog('[read] 讀取 /app/server.js → 零複製直接讀取 lowerdir (Layer 3)，不佔用額外空間');
+            pushLog('[read] 讀取 /app/server.js → 零複製直接讀取 lowerdir（Layer 3），不佔用額外空間');
           } else if (act === 'copyup') {
             state.copiedConf = true;
             flashLayer(upperLayerEl);
@@ -469,7 +469,7 @@
             state.volumeMounted = true;
             state.volumeRecords += 1;
             flashLayer(volumeLayerEl);
-            pushLog('[volume] 掛載 Volume 並寫入 /data/db (第 ' + state.volumeRecords + ' 筆) → 繞過 OverlayFS，刪除容器後依然存在');
+            pushLog('[volume] 掛載 Volume 並寫入 /data/db（第 ' + state.volumeRecords + ' 筆） → 繞過 OverlayFS，刪除容器後依然存在');
           }
           render();
         });
@@ -493,7 +493,7 @@
     },
     {
       title: 'Step 2 · docker build 打包唯讀 Image（分層快取）',
-      badge: '2 / 5 · 不可變構件',
+      badge: '2 / 5 · 不可變產物',
       narrativeTone: '',
       desc: 'BuildKit 依序執行 Dockerfile 每行指令並產出對應的唯讀檔案層（Layer）。若基礎層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
       impact: '重要特性：Image 建置完成後所有檔案層皆為唯讀（Read-Only），確保測試與正式環境拿到完全一致的位元組。',
@@ -504,23 +504,23 @@
       badge: '3 / 5 · 分發與共享',
       narrativeTone: '',
       desc: '將建置好的 Image 推送至 Registry（如 Docker Hub、GHCR、AWS ECR）。Registry 會比對內容雜湊（Digest），遠端已存在的基礎層會自動跳過上傳，只傳輸有變更的頂層。',
-      impact: '工程效益：一次建置（Build Once），任何有權限的伺服器、CI/CD 或 Kubernetes 節點都能拉取同一份消化碼映像檔。',
+      impact: '工程效益：一次建置（Build Once），任何有權限的伺服器、CI/CD 或 Kubernetes 節點都能拉取同一份 Digest（雜湊摘要）對應的映像檔。',
       log: '$ docker push ghcr.io/beexify/web-api:v1.0   # Layer already exists (base) -> pushed app layer sha256:9f4c'
     },
     {
       title: 'Step 4 · docker pull & run 啟動 Container（疊加可寫層）',
-      badge: '4 / 5 · 活體實例',
+      badge: '4 / 5 · 執行中實例',
       narrativeTone: 'ok',
       desc: '目標主機拉取 Image 後，Container Runtime 在唯讀層最上方掛上一層空白的輕量可寫層（Container R/W Layer），並建立 Namespaces 與 cgroups 限制後啟動行程。',
-      impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是執行在記憶體裡的活體 Instance。',
+      impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是實際運行在記憶體裡的 Instance。',
       log: '$ docker run -d --name api-1 -p 8080:3000 -m 512m ghcr.io/beexify/web-api:v1.0   # Up (PID 1 isolated)'
     },
     {
       title: 'Step 5 · 同主機啟動多個容器實例，共享同一份唯讀 Image 層',
       badge: '5 / 5 · 零重複空間',
       narrativeTone: 'ok',
-      desc: '當需要橫向水平擴展（例如起 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與頁快取不重複佔用三倍空間！',
-      impact: '擴展銜接：當實例跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）調度管理。',
+      desc: '當需要橫向水平擴展（例如起 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
+      impact: '擴展銜接：當實例跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）排程管理。',
       log: '$ docker run -d --name api-2 ... && docker run -d --name api-3 ...   # 3 containers sharing 1 read-only base'
     }
   ];
@@ -630,7 +630,7 @@
           title: 'Dockerfile',
           sub: '純文字指令藍圖',
           shortChip: 'FROM · COPY · CMD',
-          lines: ['FROM node:22-alpine', 'COPY package.json', 'RUN npm ci && COPY .'],
+          lines: ['FROM node:22-alpine', 'COPY package*.json → RUN npm ci', 'COPY . . → CMD'],
           activeAt: 0,
           doneFill: p.surface,
           doneStroke: p.borderStrong,
@@ -639,7 +639,7 @@
         },
         {
           id: 'image',
-          title: 'Image (唯讀)',
+          title: 'Image（唯讀）',
           sub: '多層不可變模板',
           shortChip: '3 層 Read-Only',
           lines: ['Layer 3: app v1.0', 'Layer 2: node:22', 'Layer 1: alpine base'],
@@ -896,14 +896,14 @@
     orchestration: {
       eyebrow: 'LAYER 4 · 開發體驗與多機編排層',
       title: 'Docker CLI / Podman / Docker Compose / Kubernetes',
-      desc: '人類與工程團隊最常接觸的介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器調度、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令。',
+      desc: '人類與工程團隊最常接觸的介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令。',
       spec: 'Docker API / Compose Spec / K8s CRI',
-      role: '開發者入口與叢集調度編排'
+      role: '開發者入口與叢集排程編排'
     },
     highlevel: {
       eyebrow: 'LAYER 3 · 高階容器執行時期（High-Level Container Runtime）',
       title: 'containerd / CRI-O',
-      desc: '常駐背景守護行程。負責向 Registry 拉取與解壓縮 Image、管理本機映像檔儲存與網路配置，並將「建置／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
+      desc: '背景常駐程式（Daemon）。負責向 Registry 拉取與解壓縮 Image、管理本機映像檔儲存與網路設定，並將「建立／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
       spec: 'CNCF Graduated · CRI 相容標準',
       role: 'Image 拉取、生命週期管理與叢集橋接'
     },

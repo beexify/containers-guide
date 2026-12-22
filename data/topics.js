@@ -34,12 +34,13 @@
         '從「在我電腦明明能跑」痛點出發，透過 VM vs 容器層級互動堆疊、Linux 三大核心實驗室（Namespaces 視角切換、cgroups OOM 模擬、OverlayFS Copy-on-Write）、Dockerfile → Image → Container → Registry 生命週期動畫與 OCI 堆疊解析，一次建立完整底層心智模型。',
       path: 'topics/container-fundamentals/index.html',
       previewKind: 'kernel-pillars',
+      previewCaption: '內含 4 組核心原理與生命週期互動實驗',
       tags: ['Namespaces', 'cgroups', 'OverlayFS', 'Dockerfile', 'OCI', 'containerd'],
       highlights: [
-        'VM vs. Container 架構堆疊互動比較：點擊任意層級拆解 Kernel、Hypervisor 與 Runtime 職責',
+        'VM vs 容器架構堆疊互動比較：點擊任意層級拆解 Kernel、Hypervisor 與 Runtime 職責',
         'Linux 三大基石實驗室：切換 Host/容器 PID 視角、拉動 cgroups 記憶體上限觸發 OOMKilled、實測 Copy-Up 與 Volume',
         '5 階段生命週期播放器：HiDPI Canvas 動畫演示 Dockerfile → Image → Registry → Container 共享層架構',
-        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見誤區檢核清單（Ephemeral、macOS VM、資安與微虛擬機）'
+        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見誤區檢核清單（Ephemeral、macOS VM、資安與 microVM）'
       ],
       updatedAt: '2026-12-09'
     },
@@ -96,7 +97,7 @@
       categoryLabel: '網路、儲存與生態系',
       difficulty: '核心實務',
       readTime: '規劃中擴充主題',
-      shortTitle: '04 網路與資料卷',
+      shortTitle: '04 網路與 Volume',
       title: '容器網路與資料持久化：Bridge / Host / Volume / Bind Mount',
       enTitle: 'Networking & Storage',
       zhTitle: 'veth pair、虛擬網橋 NAT 與 Volume 生命週期分離',
@@ -121,7 +122,7 @@
       shortTitle: '05 Compose 多服務',
       title: '多容器本機開發：Docker Compose 編排與健康檢查',
       enTitle: 'Docker Compose',
-      zhTitle: '服務相依順序、depends_on + healthcheck 與熱重載 Watch',
+      zhTitle: '服務相依順序、depends_on + healthcheck 與 Compose Watch（Hot Reload）',
       subtitle: '用一份 compose.yaml 一鍵啟動 Web API、PostgreSQL 與 Redis 的完整開發拓撲',
       summary:
         '未來擴充預告：模擬容器啟動時序與 healthcheck 門檻，避免 API 在 DB 就緒前 crash loop。',
@@ -165,10 +166,10 @@
       shortTitle: '07 容器銜接 K8s',
       title: '從單機容器邁向 Kubernetes：OCI、CRI 與 Pod 銜接',
       enTitle: 'Containers to Kubernetes',
-      zhTitle: '為什麼 100 台機器不能只靠 docker run？從容器走進 Pod 調度',
+      zhTitle: '為什麼 100 台機器不能只靠 docker run？從容器走進 Pod 排程',
       subtitle: '理解 kubelet 如何透過 CRI 驅動 containerd，以及單機容器與 Pod 的設計哲學差異',
       summary:
-        '未來擴充預告：無縫銜接同站 Kubernetes Interactive Guide，打通「單機容器 → 分散式編排」最後一哩路。',
+        '未來擴充預告：無縫銜接同站 Kubernetes Interactive Guide，串起「單機容器 → 分散式編排」最後一哩路。',
       path: 'topics/containers-to-k8s/index.html',
       previewKind: 'roadmap',
       tags: ['OCI', 'CRI', 'kubelet', 'Pod'],

@@ -71,7 +71,7 @@
             <span class="ka-eyebrow">01 / The Problem &amp; Metaphor</span>
             <h2 id="heading-why">為什麼需要容器？從「標準貨櫃」看環境一致性</h2>
             <p>
-              在容器普及之前，軟體交付的最大噩夢就是環境漂移（Environment Drift）：開發筆電、測試環境與正式機器的系統函式庫只要有些微落差，上線就可能崩潰。
+              在容器普及之前，軟體交付的最大噩夢就是環境漂移（Environment Drift）：開發筆電、測試環境與正式機器的系統函式庫只要有些微落差，上線就可能當機或中斷服務。
             </p>
           </div>
 
@@ -92,7 +92,7 @@
               </div>
               <h3>把「貨品＋貨櫃」一起交付到任何港口</h3>
               <p style="color:var(--ka-ink-2);font-size:0.93rem;">
-                不管裡面裝的是 Python API、Java 微服務還是 Redis，容器外殼的規格（OCI Image）完全一致。只要目標機器具備容器執行環境，從工程師筆電、CI/CD 到雲端伺服器，都能跑在<strong>位元級完全相同</strong>的執行環境裡。
+                不管裡面裝的是 Python API、Java 微服務還是 Redis，容器外殼的規格（OCI Image）完全一致。只要目標機器具備容器執行環境，從工程師筆電、CI/CD 到雲端伺服器，都能取得一致的<strong>唯讀檔案系統與相依環境</strong>（同架構下映像檔內容位元級一致）。
               </p>
             </article>
           </div>
@@ -120,7 +120,7 @@
           <div class="ka-card">
             <div class="cg-stack-toolbar">
               <strong style="font-size:0.9rem;">架構堆疊互動檢視（點擊各層查看職責）</strong>
-              <div class="ka-segmented" id="cg-stack-view-group" role="group" aria-label="架構視圖切換">
+              <div class="ka-segmented" id="cg-stack-view-group" role="group" aria-label="架構檢視切換">
                 <button type="button" class="ka-segmented__btn is-active" data-stack-view="both">並排比較</button>
                 <button type="button" class="ka-segmented__btn" data-stack-view="vm">聚焦 VM</button>
                 <button type="button" class="ka-segmented__btn" data-stack-view="container">聚焦容器</button>
@@ -154,13 +154,13 @@
                   <button type="button" class="cg-layer-btn cg-layer-btn--heavy" data-layer="vm-guest" aria-pressed="false">
                     <span class="cg-layer-btn__main">
                       <span class="cg-layer-btn__name">Guest OS Kernel</span>
-                      <span class="cg-layer-btn__meta">完整 OS · GB 級開銷</span>
+                      <span class="cg-layer-btn__meta">完整 OS · GB 級耗用</span>
                     </span>
                   </button>
                   <button type="button" class="cg-layer-btn cg-layer-btn--heavy" data-layer="vm-guest" aria-pressed="false">
                     <span class="cg-layer-btn__main">
                       <span class="cg-layer-btn__name">Guest OS Kernel</span>
-                      <span class="cg-layer-btn__meta">完整 OS · GB 級開銷</span>
+                      <span class="cg-layer-btn__meta">完整 OS · GB 級耗用</span>
                     </span>
                   </button>
                 </div>
@@ -175,7 +175,7 @@
 
                 <button type="button" class="cg-layer-btn" data-layer="vm-hardware" aria-pressed="false">
                   <span class="cg-layer-btn__main">
-                    <span class="cg-layer-btn__name">Host OS ＋ 實體硬體（Hardware）</span>
+                    <span class="cg-layer-btn__name">實體硬體（Type-2 架構另含 Host OS）</span>
                     <span class="cg-layer-btn__meta">CPU / RAM / Disk / NIC</span>
                   </span>
                 </button>
@@ -247,7 +247,7 @@
             <div class="ka-metric">
               <div class="ka-metric__label">映像檔典型體積</div>
               <div class="ka-metric__value">15–200 MB</div>
-              <div class="ka-metric__sub">不含整套 Guest OS 與核心（VM 鏡像動輒數 GB）</div>
+              <div class="ka-metric__sub">不含整套 Guest OS 與核心（VM 映像檔動輒數 GB）</div>
             </div>
             <div class="ka-metric">
               <div class="ka-metric__label">每台實體機運行 Kernel 數</div>
@@ -269,7 +269,7 @@
                 <tr>
                   <td><strong>隔離層級</strong></td>
                   <td>硬體層級（每台 VM 擁有獨立的 Guest OS Kernel）</td>
-                  <td>作業系統層級（<strong>共享宿主机 Linux Kernel</strong>）</td>
+                  <td>作業系統層級（<strong>共享宿主機 Linux Kernel</strong>）</td>
                 </tr>
                 <tr>
                   <td><strong>啟動速度</strong></td>
@@ -277,7 +277,7 @@
                   <td>毫秒到數秒（本質就是 fork/exec 一個隔離行程）</td>
                 </tr>
                 <tr>
-                  <td><strong>體積與資源開銷</strong></td>
+                  <td><strong>體積與資源耗用</strong></td>
                   <td>GB 等級；多份 Guest OS 常駐消耗大量 RAM 與 CPU</td>
                   <td>數 MB ～ 數百 MB；接近原生行程執行效能</td>
                 </tr>
@@ -322,9 +322,9 @@
                 <div class="cg-stack-toolbar" style="margin-bottom:0;">
                   <strong style="font-size:0.9rem;">切換觀察視角（同一台主機，不同 Namespace 看到截然不同的世界）：</strong>
                   <div class="ka-segmented" id="cg-ns-view-group" role="group" aria-label="Namespaces 視角切換">
-                    <button type="button" class="ka-segmented__btn is-active" data-ns-view="host">宿主机視角 (Host)</button>
-                    <button type="button" class="ka-segmented__btn" data-ns-view="containerA">Container A (web-api)</button>
-                    <button type="button" class="ka-segmented__btn" data-ns-view="containerB">Container B (redis)</button>
+                    <button type="button" class="ka-segmented__btn is-active" data-ns-view="host">宿主機視角（Host）</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerA">Container A（web-api）</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerB">Container B（redis）</button>
                   </div>
                 </div>
 
@@ -392,7 +392,7 @@
 
                     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                       <button type="button" class="ka-btn ka-btn--danger ka-btn--sm" id="cg-cgroup-leak">
-                        ⚡ 模擬記憶體洩漏 (+128 MB)
+                        ⚡ 模擬記憶體洩漏（+128 MB）
                       </button>
                       <button type="button" class="ka-btn ka-btn--sm" id="cg-cgroup-reset">
                         ↺ 重設實驗
@@ -402,7 +402,7 @@
 
                   <div class="cg-meter-card">
                     <div class="cg-meter-head">
-                      <span>Container A (web-api) 記憶體隔離配額</span>
+                      <span>Container A（web-api）記憶體隔離配額</span>
                       <span class="ka-tag ka-tag--ok" id="cg-cgroup-status">健康運行</span>
                     </div>
                     <div class="cg-meter-row">
@@ -417,11 +417,11 @@
 
                     <div class="cg-neighbor-grid">
                       <div class="cg-neighbor-box">
-                        <strong>Neighbor Container B (redis)</strong>
+                        <strong>Neighbor Container B（redis）</strong>
                         <span>穩定運行 · 128 / 256 MB（未受吵鬧鄰居波及）</span>
                       </div>
                       <div class="cg-neighbor-box">
-                        <strong>Host OS 宿主机核心</strong>
+                        <strong>Host OS 宿主機核心</strong>
                         <span>系統健康 · 核心記憶體完整受保護</span>
                       </div>
                     </div>
@@ -452,7 +452,7 @@
                     <div class="cg-ovs-layer">
                       <div class="cg-ovs-layer__head">
                         <span class="cg-ovs-layer__title">merged（容器內看到的單一 / 目錄）</span>
-                        <span class="ka-tag ka-tag--info">統一視圖</span>
+                        <span class="ka-tag ka-tag--info">統一檢視</span>
                       </div>
                       <div class="cg-ovs-files" id="cg-ovs-merged-files"></div>
                     </div>
@@ -479,7 +479,7 @@
 
                     <div class="cg-ovs-layer is-volume" id="cg-ovs-layer-volume">
                       <div class="cg-ovs-layer__head">
-                        <span class="cg-ovs-layer__title">Volume（獨立持久化資料卷 · 繞過 OverlayFS）</span>
+                        <span class="cg-ovs-layer__title">Volume（獨立持久化儲存磁碟區 · 繞過 OverlayFS）</span>
                         <span class="ka-tag ka-tag--ok">跨容器存活</span>
                       </div>
                       <div class="cg-ovs-files" id="cg-ovs-volume-files"></div>
@@ -564,10 +564,10 @@
 <pre><code><span class="tok-cmt"># 建置唯讀映像檔（Dockerfile → Image）</span>
 <span class="tok-fn">docker build</span> -t web-api:v1.0 .
 
-<span class="tok-cmt"># 啟動容器、映射埠號並限制記憶體 512MB</span>
+<span class="tok-cmt"># 啟動容器、映射 Port 並限制記憶體 512MB</span>
 <span class="tok-fn">docker run</span> -d --name api-1 -p 8080:3000 -m 512m web-api:v1.0
 
-<span class="tok-cmt"># 檢視運行實例、即時日誌與進入除錯</span>
+<span class="tok-cmt"># 檢視運行實例、即時 Log 與進入除錯</span>
 <span class="tok-fn">docker ps</span>
 <span class="tok-fn">docker logs</span> -f api-1
 <span class="tok-fn">docker exec</span> -it api-1 sh</code></pre>
@@ -584,7 +584,7 @@
             <span class="ka-eyebrow">05 / OCI Ecosystem &amp; Orchestration</span>
             <h2 id="heading-ecosystem">整個容器生態系的分工：Docker ≠ 容器的全部</h2>
             <p>
-              容器早已透過 <strong>OCI（Open Container Initiative）</strong> 完全標準化，任何一家廠商都能彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
+              容器映像檔格式與底層執行時期已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
             </p>
           </div>
 
@@ -690,7 +690,7 @@
               <summary>3. 放進容器執行就代表自動安全、不怕被駭嗎？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  並不是。因為所有容器共享同一顆宿主机 Kernel，若容器預設以 <code>root</code>（UID 0）運行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
+                  並不是。因為所有容器共享同一顆宿主機 Kernel，若容器預設以 <code>root</code>（UID 0）運行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
                 </p>
               </div>
             </details>
@@ -699,7 +699,7 @@
               <summary>4. 什麼情況下反而應該選 VM 或 microVM（Firecracker / Kata）？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、線上程式碼判題系統、AI 代理程式執行沙盒），或是需要跑與宿主机完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
+                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、線上程式評測系統（Online Judge）、AI 代理程式執行沙盒），或是需要跑與宿主機完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
                 </p>
               </div>
             </details>
