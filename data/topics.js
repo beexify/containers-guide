@@ -31,15 +31,15 @@
       zhTitle: '從行程本質、Linux 三大基石到 OCI 生態系',
       subtitle: '破除「迷你虛擬機」迷思：理解共享 Kernel 行程、Namespaces、cgroups 與 OverlayFS 如何協作',
       summary:
-        '從「在我電腦明明能跑」痛點出發，透過 VM vs 容器層級互動堆疊、Linux 三大核心實驗室（Namespaces 視角切換、cgroups OOM 模擬、OverlayFS Copy-on-Write）、Dockerfile → Image → Container → Registry 生命週期動畫與 OCI 堆疊解析，一次建立完整底層心智模型。',
+        '從「在我電腦明明能跑」痛點出發，透過 VM vs 容器層級互動堆疊、Linux 三大核心實驗室（Namespaces 視角切換、cgroups OOM 模擬、OverlayFS Copy-on-Write）、Dockerfile → Image → Registry → Container 生命週期動畫與 OCI 堆疊解析，一次建立完整底層心智模型。',
       path: 'topics/container-fundamentals/index.html',
       previewKind: 'kernel-pillars',
       previewCaption: '內含 4 組核心原理與生命週期互動實驗',
       tags: ['Namespaces', 'cgroups', 'OverlayFS', 'Dockerfile', 'OCI', 'containerd'],
       highlights: [
         'VM vs 容器架構堆疊互動比較：點擊任意層級拆解 Kernel、Hypervisor 與 Runtime 職責',
-        'Linux 三大基石實驗室：切換 Host/容器 PID 視角、拉動 cgroups 記憶體上限觸發 OOMKilled、實測 Copy-Up 與 Volume',
-        '5 階段生命週期播放器：HiDPI Canvas 動畫演示 Dockerfile → Image → Registry → Container 共享層架構',
+        'Linux 三大基石實驗室：切換 Host / 容器 PID 視角、拉動 cgroups 記憶體上限觸發 OOMKilled、實測 Copy-Up 與 Volume',
+        '5 階段生命週期播放器：HiDPI Canvas 動畫示範 Dockerfile → Image → Registry → Container 共享層架構',
         'OCI 生態系 4 層分層解析 ＋ 4 大初學常見誤區檢核清單（Ephemeral、macOS VM、資安與 microVM）'
       ],
       updatedAt: '2026-12-09'
@@ -79,7 +79,7 @@
       title: 'Dockerfile 實戰：Layer Cache、Multi-stage Build 與映像檔瘦身',
       enTitle: 'Dockerfile & BuildKit',
       zhTitle: '指令順序快取命中率、多階段建置與 BuildKit 快取掛載',
-      subtitle: '為什麼只改一行程式碼卻重跑 npm install？如何把 1.2 GB 映像檔壓縮到 30 MB',
+      subtitle: '為什麼只改一行程式碼卻重跑 npm install？如何把 1.2 GB 映像檔縮減到 30 MB',
       summary:
         '未來擴充預告：互動比較指令排序對 Layer Cache 的影響，並視覺化 Multi-stage Build 如何只帶走編譯產物。',
       path: 'topics/dockerfile-and-builds/index.html',

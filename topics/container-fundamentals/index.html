@@ -252,7 +252,7 @@
             <div class="ka-metric">
               <div class="ka-metric__label">每台實體機執行的 Kernel 數</div>
               <div class="ka-metric__value">1 顆共享</div>
-              <div class="ka-metric__sub">在 Linux 眼中就是戴上隔離面具與配額帽的普通行程</div>
+              <div class="ka-metric__sub">對 Linux 而言，每個容器就是戴上隔離面具與配額帽的普通行程</div>
             </div>
           </div>
 
@@ -279,7 +279,7 @@
                 <tr>
                   <td><strong>體積與資源耗用</strong></td>
                   <td>GB 等級；多份 Guest OS 常駐消耗大量 RAM 與 CPU</td>
-                  <td>數 MB ～ 數百 MB；接近原生行程執行效能</td>
+                  <td>數 MB～數百 MB；接近原生行程執行效能</td>
                 </tr>
                 <tr>
                   <td><strong>安全隔離強度</strong></td>
@@ -499,7 +499,7 @@
             <span class="ka-eyebrow">04 / Core Concepts &amp; Lifecycle</span>
             <h2 id="heading-lifecycle">四個核心名詞與生命週期動畫</h2>
             <p>
-              剛接觸容器時最容易搞混 <code>Dockerfile</code>、<code>Image</code>、<code>Container</code> 與 <code>Registry</code> 的邊界。按下播放或單步切換，看這四個名詞如何串成完整交付流。
+              剛接觸容器時最容易搞混 <code>Dockerfile</code>、<code>Image</code>、<code>Registry</code> 與 <code>Container</code> 的邊界。按下播放或單步切換，看這四個名詞如何串成完整交付流程。
             </p>
           </div>
 
@@ -631,7 +631,7 @@
               </div>
               <div class="cg-eco-meta">
                 <div class="cg-eco-meta-box">
-                  <span>遵循標準 / 介面</span>
+                  <span>遵循標準／介面</span>
                   <strong id="cg-eco-spec"></strong>
                 </div>
                 <div class="cg-eco-meta-box">
@@ -646,7 +646,7 @@
             <div>
               <div class="ka-callout__title">往下一步邁進：當容器從 1 台機器變成 100 台伺服器</div>
               <p>
-                單機用 <code>docker run</code> 或 <code>docker compose</code> 很順手；但若需要跨節點自動排程、滾動更新、健康檢查自癒與流量導流，就會由 <strong>Kubernetes</strong> 透過 CRI 呼叫 <code>containerd</code>，將容器包成 <strong>Pod</strong> 管理。
+                單機用 <code>docker run</code> 或 <code>docker compose</code> 很順手；但若需要跨節點自動排程、滾動更新、健康檢查自癒與流量路由，就會由 <strong>Kubernetes</strong> 透過 CRI 呼叫 <code>containerd</code>，將容器包成 <strong>Pod</strong> 管理。
               </p>
             </div>
             <a class="ka-btn ka-btn--primary ka-btn--sm" href="https://beexify.github.io/k8s-guide/01-cluster-and-pod/index.html">
@@ -681,7 +681,7 @@
               <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心原語（機制）；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一顆極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
+                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心原語（機制）；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一台極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
                 </p>
               </div>
             </details>
@@ -699,7 +699,7 @@
               <summary>4. 什麼情況下反而應該選 VM 或 microVM（Firecracker / Kata）？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、Online Judge 線上程式評測系統、AI 代理程式執行沙盒），或是需要跑與宿主機完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立微核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
+                  如果你要執行完全不受信任的第三方程式碼（如 Multi-tenant Serverless 沙盒、Online Judge 線上程式評測系統、AI 代理程式執行沙盒），或是需要跑與宿主機完全不同核心版本的系統，就應該選擇硬體層級隔離的傳統 VM 或兼具容器啟動速度與獨立輕量核心的 <strong>microVM</strong>（例如 AWS Firecracker、Kata Containers）。
                 </p>
               </div>
             </details>

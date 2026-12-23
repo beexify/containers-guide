@@ -38,7 +38,7 @@
       title: 'Hypervisor（KVM / Xen / Hyper-V）',
       badge: '硬體虛擬化層',
       badgeClass: 'ka-tag--info',
-      desc: '透過 CPU 硬體輔助虛擬化指令（Intel VT-x / AMD-V），把實體 CPU、記憶體與網路卡切分成多份虛擬硬體裝置交給各台 Guest OS。',
+      desc: '透過 CPU 硬體輔助虛擬化指令（Intel VT-x / AMD-V），把實體 CPU、記憶體與網卡切分成多份虛擬硬體裝置交給各台 Guest OS。',
       chips: ['隔離邊界：硬體層級虛擬化', '額外損耗：I/O 模擬與雙層排程負擔', '強項：極強的多租戶安全邊界']
     },
     'vm-hardware': {
@@ -53,7 +53,7 @@
       badge: '容器 · 唯讀映像檔 ＋ 可寫層',
       badgeClass: 'ka-tag--ok',
       desc: '只打包應用程式與必要的系統函式庫（通常僅數十 MB），完全不帶作業系統核心。兩個容器共用底層同一份唯讀映像檔層時，磁碟也只需存一份。',
-      chips: ['體積範圍：數 MB ～ 數百 MB', '啟動時間：毫秒至數秒', '核心本質：Linux 宿主機上被隔離的普通行程']
+      chips: ['體積範圍：數 MB～數百 MB', '啟動時間：毫秒至數秒', '核心本質：Linux 宿主機上被隔離的普通行程']
     },
     'ct-runtime': {
       title: 'Container Runtime（containerd / runc）',
@@ -154,13 +154,13 @@
         { label: '視角範圍', val: '可監聽與管理所有虛擬橋接器與容器流量' }
       ],
       mnt: [
-        { label: '根目錄（/）', val: '/（宿主機真實 Ubuntu / Alpine 檔案系統）' },
+        { label: '根目錄（/）', val: '/（宿主機真實 Ubuntu / Debian 檔案系統）' },
         { label: '容器層位置', val: '/var/lib/containerd/overlayfs/...' },
         { label: '視角範圍', val: '看得到整台主機磁碟與所有容器掛載點' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'prod-node-01' },
-        { label: 'User Mapping', val: 'uid=0(root) 真實宿主機特權' },
+        { label: '執行身分 / User NS', val: 'uid=0(root) 真實宿主機特權' },
         { label: 'IPC 共享記憶體', val: 'Host 全域 IPC 空間' }
       ]
     },
@@ -178,12 +178,12 @@
       ],
       mnt: [
         { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Node 22 + /app）' },
-        { label: '外掛 Volume', val: '/data/uploads（可選 Volume 掛載）' },
+        { label: '掛載 Volume', val: '/data/uploads（可選 Volume 掛載）' },
         { label: '視角範圍', val: '無法讀取宿主機 /etc 或 /home 檔案' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'web-api-7f9a（獨立主機名稱）' },
-        { label: '執行身分 / User NS', val: '建議以 non-root UID 1000 執行（可搭配 User NS 隔離 UID）' },
+        { label: '執行身分 / User NS', val: 'uid=1000(node) 非特權執行（可搭配 User NS 映射）' },
         { label: 'IPC 隔離', val: '無法窺探其他容器的共享記憶體' }
       ]
     },
@@ -317,9 +317,9 @@
           appendLog(
             '[kernel] Memory cgroup out of memory: Killed process 4821 (node) · usage=' +
               usage +
-              'MB > memory.max=' +
+              ' MB > memory.max=' +
               limit +
-              'MB（Container B 與 Host OS 毫髮無傷）'
+              ' MB（Container B 與 Host OS 毫髮無傷）'
           );
         }
       } else if (ratio >= 0.8) {
@@ -356,7 +356,7 @@
       resetBtn.addEventListener('click', function () {
         limitRange.value = '512';
         usageRange.value = '256';
-        logs = ['[reset] 容器重啟並恢復 cgroups 配額：memory.max = 512 MB, current = 256 MB'];
+        logs = ['[reset] 容器重啟並恢復 cgroups 配額：memory.max = 512 MB, memory.current = 256 MB'];
         logEl.innerHTML = logs.map(esc).join('<br />');
         updateMeter(null);
       });
@@ -467,7 +467,7 @@
             if (state.volumeMounted) {
               pushLog('[rm + run] 舊容器銷毀！upperdir 全部清空；新 Container #' + state.containerGen + ' 掛回 Volume，' + state.volumeRecords + ' 筆 /data/db 完整保留');
             } else {
-              pushLog('[rm + run] 舊容器銷毀！upperdir 暫存檔案全部消失；新 Container #' + state.containerGen + ' 乾淨重啟');
+              pushLog('[rm + run] 舊容器銷毀！upperdir 可寫層的修改與暫存檔全部清空；新 Container #' + state.containerGen + ' 乾淨重啟');
             }
           } else if (act === 'volume') {
             state.volumeMounted = true;
@@ -491,8 +491,8 @@
       title: 'Step 1 · 撰寫 Dockerfile（純文字藍圖）',
       badge: '1 / 5 · 定義食譜',
       narrativeTone: '',
-      desc: '工程師以純文字撰寫 Dockerfile，宣告基底映像檔（FROM）、系統套件安裝（RUN）、程式碼複製（COPY）與啟動指令（CMD）。此時尚未產生任何映像檔或執行中行程。',
-      impact: '關鍵心法：把容易變動的程式碼 COPY 放在靠後面的指令，才能最大化善用後續的 Layer Cache。',
+      desc: '工程師以純文字撰寫 Dockerfile，宣告基底映像檔（FROM）、套件安裝（RUN）、程式碼複製（COPY）與啟動指令（CMD）。此時尚未產生任何映像檔或執行中行程。',
+      impact: '關鍵心法：把最常變動的程式碼 COPY 放在靠後面的步驟，後續建置才能充分命中前段指令的 Layer Cache。',
       log: '$ vim Dockerfile   # FROM node:22-alpine -> WORKDIR /app -> COPY package*.json -> RUN npm ci -> COPY . .'
     },
     {
@@ -505,7 +505,7 @@
     },
     {
       title: 'Step 3 · docker push 上傳至 Registry（映像檔倉庫）',
-      badge: '3 / 5 · 分發與共享',
+      badge: '3 / 5 · 發布與共享',
       narrativeTone: '',
       desc: '將建置好的 Image 推送至 Registry（如 Docker Hub、GHCR、AWS ECR）。Registry 會比對內容雜湊（Digest），遠端已存在的基底層會自動跳過上傳，只傳輸有變更的頂層。',
       impact: '工程效益：一次建置（Build Once），任何有權限的伺服器、CI/CD 或 Kubernetes 節點都能拉取同一份 Digest 對應的映像檔。',
@@ -523,7 +523,7 @@
       title: 'Step 5 · 同主機啟動多個容器實例，共享同一份唯讀 Image 層',
       badge: '5 / 5 · 零重複空間',
       narrativeTone: 'ok',
-      desc: '當需要水平擴展（例如起 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
+      desc: '當需要水平擴展（例如啟動 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
       impact: '擴展銜接：當實例跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）排程管理。',
       log: '$ docker run -d --name api-2 ... && docker run -d --name api-3 ...   # 3 containers sharing 1 read-only base'
     }
@@ -657,8 +657,8 @@
           id: 'registry',
           title: 'Registry',
           sub: 'Docker Hub / GHCR',
-          shortChip: 'Digest 去重倉庫',
-          lines: ['repo/web-api:v1.0', 'sha256:9f4c... 去重儲存'],
+          shortChip: 'Digest 共用倉庫',
+          lines: ['repo/web-api:v1.0', 'sha256:9f4c... 不重複儲存'],
           activeAt: 2,
           doneFill: p.warnSoft,
           doneStroke: p.warnBorder,
@@ -900,27 +900,27 @@
     orchestration: {
       eyebrow: 'LAYER 4 · 開發體驗與多機編排層',
       title: 'Docker CLI / Podman / Docker Compose / Kubernetes',
-      desc: '人類與工程團隊最常接觸的介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令（其中 Podman 採無 Daemon 架構，會直接呼叫底層 crun／runc）。',
+      desc: '開發者與維運團隊最常接觸的操作介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令（其中 Podman 採無 Daemon 架構，會直接呼叫底層 crun / runc）。',
       spec: 'Docker API / Compose Spec / K8s CRI',
       role: '開發者入口與叢集排程編排'
     },
     highlevel: {
       eyebrow: 'LAYER 3 · 高階容器執行時期（High-Level Container Runtime）',
       title: 'containerd / CRI-O',
-      desc: '背景常駐程式（Daemon）。負責向 Registry 拉取與解壓縮 Image、管理本機映像檔儲存與網路設定，並將「建立／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
+      desc: '背景常駐程式（Daemon）。負責向 Registry 拉取與解壓縮 Image、管理本機映像檔儲存與協調網路設定，再將「建立／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
       spec: 'CNCF Graduated · CRI 相容標準',
       role: 'Image 拉取、生命週期管理與叢集橋接'
     },
     oci: {
       eyebrow: 'LAYER 2 · 底層 OCI 執行時期（Low-Level OCI Runtime）',
       title: 'runc / crun（真正的容器製造者）',
-      desc: '輕量短命的執行檔。依照標準化的 OCI Runtime Spec（config.json + rootfs），直接向作業系統發起 clone()、unshare() 與 cgroup 寫入，建立出容器行程後就會交棒退出。',
+      desc: '輕量、短生命週期的執行檔。依照標準化的 OCI Runtime Spec（config.json + rootfs），直接向 Linux Kernel 發起 clone()、unshare() 等系統呼叫並設定 cgroups 限制，建立出容器行程後就會交棒退出。',
       spec: 'OCI Runtime Specification v1',
       role: '呼叫 Kernel 建立隔離環境並執行目標行程'
     },
     kernel: {
       eyebrow: 'LAYER 1 · 作業系統核心（Linux Kernel）',
-      title: 'Namespaces ＋ cgroups v2 ＋ OverlayFS ＋ Seccomp',
+      title: 'Namespaces + cgroups v2 + OverlayFS + Seccomp',
       desc: '所有容器最終的執行基底。容器並不存在於 Docker 軟體裡面，而是由 Linux Kernel 原生維持的一組帶有隔離面具與資源上限的獨立行程。',
       spec: 'Linux Kernel Syscalls',
       role: '提供視角隔離、資源配額與分層儲存原語'

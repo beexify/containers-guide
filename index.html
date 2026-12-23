@@ -134,7 +134,7 @@
               '<text x="316" y="113" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--ka-info)">OverlayFS · 共享唯讀層</text>' +
 
               '<rect x="12" y="138" width="396" height="28" rx="6" fill="var(--ka-warn-soft)" stroke="var(--ka-warn-border)"/>' +
-              '<text x="210" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ka-warn)">OCI Container Runtime (containerd / runc)</text>' +
+              '<text x="210" y="156" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ka-warn)">Container Runtime (containerd / runc)</text>' +
 
               '<rect x="12" y="174" width="396" height="30" rx="6" fill="var(--ka-surface)" stroke="var(--ka-border-strong)" stroke-width="1.4"/>' +
               '<text x="210" y="193" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ka-ink)">Shared Host Linux Kernel (Processes + Isolation)</text>' +
@@ -217,7 +217,7 @@
         if (liveFiltered.length === 0) {
           var hint =
             plannedFiltered.length > 0
-              ? '此篩選條件目前有 ' + plannedFiltered.length + ' 篇「規劃中」擴充主題列於下方路線圖，尚無已上線章節。'
+              ? '此篩選條件目前有 ' + plannedFiltered.length + ' 篇「規劃中」擴充主題列於下方路線圖，尚無已上線主題。'
               : '找不到符合「' + esc(searchQuery) + '」的容器主題。';
           liveGrid.innerHTML =
             '<div class="ka-card cg-empty-state">' +
@@ -264,7 +264,7 @@
                   '<div class="cg-topic-card__preview">' +
                     buildBlueprintPreview(t.previewKind) +
                     '<div class="cg-topic-card__caption">' +
-                      '<span>' + esc(t.previewCaption || '內含互動圖解與瀏覽器端實作實驗') + '</span>' +
+                      '<span>' + esc(t.previewCaption || '內含互動圖解與瀏覽器端互動實驗') + '</span>' +
                       '<span>更新：' + esc(t.updatedAt) + '</span>' +
                     '</div>' +
                   '</div>' +
