@@ -40,7 +40,7 @@
         'VM vs 容器架構堆疊互動比較：點擊任意層級拆解 Kernel、Hypervisor 與 Runtime 職責',
         'Linux 三大基石實驗室：切換 Host / 容器 PID 視角、拉動 cgroups 記憶體上限觸發 OOMKilled、實測 Copy-Up 與 Volume',
         '5 階段生命週期播放器：HiDPI Canvas 動畫示範 Dockerfile → Image → Registry → Container 共享層架構',
-        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見誤區檢核清單（Ephemeral、macOS VM、資安與 microVM）'
+        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見盲點檢核清單（Ephemeral、macOS VM、資安與 microVM）'
       ],
       updatedAt: '2026-12-09'
     },
@@ -142,7 +142,7 @@
       difficulty: '生產環境強化',
       readTime: '規劃中擴充主題',
       shortTitle: '06 容器資安強化',
-      title: '容器資安與生產強化：Rootless、Distroless 與權限收斂',
+      title: '容器資安與生產強化：Rootless、Distroless 與權限縮減',
       enTitle: 'Container Security',
       zhTitle: '最小權限原則、Capabilities 裁切、Seccomp 與漏洞掃描',
       subtitle: '預設 root 執行容器有什麼風險？用 non-root、read-only rootfs 與 Distroless 築起防線',

@@ -67,7 +67,7 @@
       badge: '共享核心關鍵差異',
       badgeClass: 'ka-tag--ok',
       desc: '所有容器都直接向同一顆宿主機 Linux Kernel 發起系統呼叫（Syscall）。這帶來接近原生行程的 I/O 與 CPU 效能，但也意味著所有容器必須與宿主機共享核心安全邊界（因此生產環境會搭配 non-root、Seccomp 或 microVM 加強防護）。',
-      chips: ['Syscall：直達宿主機核心', '資源效率：單機可高密度執行數百個容器', '安全提醒：需注意 Kernel 共享面的權限收斂']
+      chips: ['Syscall：直達宿主機核心', '資源效率：單機可高密度執行數百個容器', '安全提醒：需注意 Kernel 共享面的最小權限控管']
     },
     'ct-hardware': {
       title: '實體硬體（CPU / RAM / Disk / NIC）',
@@ -150,12 +150,12 @@
       ],
       net: [
         { label: '網卡裝置', val: 'eth0 (192.168.1.10) + docker0 (172.17.0.1)' },
-        { label: '對外映射', val: 'Host :8080 → vethA:3000' },
+        { label: '對外對應', val: 'Host :8080 → vethA:3000' },
         { label: '視角範圍', val: '可監聽與管理所有虛擬橋接器與容器流量' }
       ],
       mnt: [
         { label: '根目錄（/）', val: '/（宿主機真實 Ubuntu / Debian 檔案系統）' },
-        { label: '容器層位置', val: '/var/lib/containerd/overlayfs/...' },
+        { label: '容器層位置', val: '/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/...' },
         { label: '視角範圍', val: '看得到整台主機磁碟與所有容器掛載點' }
       ],
       uts: [
@@ -177,18 +177,18 @@
         { label: '視角範圍', val: '看不到 Container B 的 localhost' }
       ],
       mnt: [
-        { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Node 22 + /app）' },
+        { label: '根目錄（/）', val: 'OverlayFS merged（精簡基底 ＋ Node 22 與 /app）' },
         { label: '掛載 Volume', val: '/data/uploads（可選 Volume 掛載）' },
         { label: '視角範圍', val: '無法讀取宿主機 /etc 或 /home 檔案' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'web-api-7f9a（獨立主機名稱）' },
-        { label: '執行身分 / User NS', val: 'uid=1000(node) 非特權執行（可搭配 User NS 映射）' },
+        { label: '執行身分 / User NS', val: 'uid=1000(node) 非特權執行（可搭配 User NS 對應）' },
         { label: 'IPC 隔離', val: '無法窺探其他容器的共享記憶體' }
       ]
     },
     containerB: {
-      summary: 'Container B（redis）同時在同台主機執行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 loopback 介面與專屬根目錄，彼此完全不會發生 Port 或檔案衝突。',
+      summary: 'Container B（redis）同時在同台主機執行，卻擁有另一套獨立的 PID 1、獨立 127.0.0.1 loopback 介面與專屬根目錄，在各自獨立的網路與檔案系統空間內不會發生 Port 或檔案衝突。',
       pids: [
         { pid: 'PID 1', proc: 'redis-server *:6379（Host 上的 4890）', ns: 'pid:[4026532512]' },
         { pid: '隱藏', proc: 'Container A (node server.js)', ns: '不可見', muted: true },
@@ -200,13 +200,13 @@
         { label: '連通方式', val: '需透過同個橋接網段（172.17.0.0/16）的 IP 172.17.0.3 互通' }
       ],
       mnt: [
-        { label: '根目錄（/）', val: 'OverlayFS merged（僅含 Redis 7 二進位檔）' },
+        { label: '根目錄（/）', val: 'OverlayFS merged（精簡基底 ＋ Redis 7 執行環境）' },
         { label: '持久化掛載', val: '/data（掛載自 Volume redis-data）' },
         { label: '視角範圍', val: '無法存取 web-api 的程式碼目錄' }
       ],
       uts: [
         { label: 'Hostname (UTS)', val: 'redis-cache-01' },
-        { label: '執行身分 / User NS', val: 'uid=999(redis) 非特權執行（可搭配 User NS 映射）' },
+        { label: '執行身分 / User NS', val: 'uid=999(redis) 非特權執行（可搭配 User NS 對應）' },
         { label: 'IPC 隔離', val: '獨立 Semaphore（號誌）與訊息佇列空間' }
       ]
     }
@@ -346,7 +346,7 @@
     if (leakBtn) {
       leakBtn.addEventListener('click', function () {
         var cur = parseInt(usageRange.value, 10) || 256;
-        var next = Math.min(1024, cur + 128);
+        var next = Math.min(1280, cur + 128);
         usageRange.value = String(next);
         updateMeter('leak');
       });
@@ -501,7 +501,7 @@
       narrativeTone: '',
       desc: 'BuildKit 依序執行 Dockerfile 每行指令並產出對應的唯讀檔案層（Layer）。若基底層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
       impact: '重要特性：Image 建置完成後所有檔案層皆為唯讀（Read-Only），確保測試與正式環境拿到完全一致的位元組。',
-      log: '$ docker build -t ghcr.io/beexify/web-api:v1.0 .   # [CACHED 2/4] -> exporting layers sha256:9f4c... done'
+      log: '$ docker build -t ghcr.io/beexify/web-api:v1.0 .   # [CACHED 2/3] -> exporting layers sha256:9f4c... done'
     },
     {
       title: 'Step 3 · docker push 上傳至 Registry（映像檔倉庫）',
@@ -513,18 +513,18 @@
     },
     {
       title: 'Step 4 · docker pull & run 啟動 Container（疊加可寫層）',
-      badge: '4 / 5 · 執行中實例',
+      badge: '4 / 5 · 執行中容器',
       narrativeTone: 'ok',
       desc: '目標主機拉取 Image 後，Container Runtime 在唯讀層最上方掛上一層空白的輕量可寫層（Container R/W Layer），並建立 Namespaces 與 cgroups 限制後啟動行程。',
       impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是實際執行在記憶體裡的 Instance。',
       log: '$ docker run -d --name api-1 -p 8080:3000 -m 512m ghcr.io/beexify/web-api:v1.0   # Up (PID 1 isolated)'
     },
     {
-      title: 'Step 5 · 同主機啟動多個容器實例，共享同一份唯讀 Image 層',
+      title: 'Step 5 · 同主機啟動多個容器執行個體，共享同一份唯讀 Image 層',
       badge: '5 / 5 · 零重複空間',
       narrativeTone: 'ok',
-      desc: '當需要水平擴展（例如啟動 api-1、api-2、api-3 三個實例）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
-      impact: '擴展銜接：當實例跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）排程管理。',
+      desc: '當需要水平擴展（例如啟動 api-1、api-2、api-3 三個執行個體）時，OverlayFS 讓三個容器共同讀取同一份唯讀 Image 層，主機磁碟與 Page Cache 不重複佔用三倍空間！',
+      impact: '擴展銜接：當執行個體跨越多台伺服器需要自動擴縮與負載平衡時，就交由 Kubernetes（Pod + Deployment）排程管理。',
       log: '$ docker run -d --name api-2 ... && docker run -d --name api-3 ...   # 3 containers sharing 1 read-only base'
     }
   ];
@@ -646,7 +646,7 @@
           title: 'Image（唯讀）',
           sub: '多層不可變範本',
           shortChip: '3 層 Read-Only',
-          lines: ['Layer 3: app v1.0', 'Layer 2: node:22', 'Layer 1: alpine base'],
+          lines: ['Layer 3: app v1.0', 'Layer 2: node_modules (deps)', 'Layer 1: node:22-alpine'],
           activeAt: 1,
           doneFill: p.infoSoft,
           doneStroke: p.infoBorder,
@@ -668,7 +668,7 @@
         {
           id: 'container',
           title: stepIdx >= 4 ? 'Containers × 3' : 'Container',
-          sub: stepIdx >= 4 ? '多實例共享唯讀層' : '可寫層 ＋ 隔離行程',
+          sub: stepIdx >= 4 ? '多容器共享唯讀層' : '可寫層 ＋ 隔離行程',
           shortChip: stepIdx >= 4 ? '3× 共享層' : 'Upper R/W',
           lines:
             stepIdx >= 4
@@ -764,7 +764,7 @@
         ctx.font = '600 10px "JetBrains Mono", "Noto Sans TC", sans-serif';
         ctx.fillText(
           stepIdx >= 4
-            ? 'OverlayFS：3 實例共享 1 份唯讀 Image'
+            ? 'OverlayFS：3 個容器共享 1 份唯讀 Image'
             : 'STAGE ' + (stepIdx + 1) + ' / ' + LIFECYCLE_STEPS.length,
           mPad,
           h - 10
@@ -851,7 +851,7 @@
       ctx.font = '600 10.5px "JetBrains Mono", "Noto Sans TC", sans-serif';
       ctx.fillText(
         stepIdx >= 4
-          ? 'OverlayFS 效應：3 個容器實例只佔用 1 份 Image 空間 ＋ 3 份極小可寫層'
+          ? 'OverlayFS 效應：3 個容器執行個體只佔用 1 份 Image 空間 ＋ 3 份極小可寫層'
           : 'LIFECYCLE STAGE ' + (stepIdx + 1) + ' / ' + LIFECYCLE_STEPS.length,
         pad,
         h - 14
@@ -905,14 +905,14 @@
       role: '開發者入口與叢集排程編排'
     },
     highlevel: {
-      eyebrow: 'LAYER 3 · 高階容器執行時期（High-Level Container Runtime）',
+      eyebrow: 'LAYER 3 · 高階 Container Runtime（High-Level）',
       title: 'containerd / CRI-O',
-      desc: '背景常駐程式（Daemon）。負責向 Registry 拉取與解壓縮 Image、管理本機映像檔儲存與協調網路設定，再將「建立／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
+      desc: '背景常駐程式（Daemon）。負責向 Registry 拉取與解壓縮 Image、管理本機 Image 儲存與協調網路設定，再將「建立／啟動／停止容器」的請求轉交給底層 OCI Runtime。',
       spec: 'CNCF Graduated · CRI 相容標準',
       role: 'Image 拉取、生命週期管理與叢集橋接'
     },
     oci: {
-      eyebrow: 'LAYER 2 · 底層 OCI 執行時期（Low-Level OCI Runtime）',
+      eyebrow: 'LAYER 2 · 底層 OCI Runtime（Low-Level）',
       title: 'runc / crun（真正的容器製造者）',
       desc: '輕量、短生命週期的執行檔。依照標準化的 OCI Runtime Spec（config.json + rootfs），直接向 Linux Kernel 發起 clone()、unshare() 等系統呼叫並設定 cgroups 限制，建立出容器行程後就會交棒退出。',
       spec: 'OCI Runtime Specification v1',
@@ -923,7 +923,7 @@
       title: 'Namespaces + cgroups v2 + OverlayFS + Seccomp',
       desc: '所有容器最終的執行基底。容器並不存在於 Docker 軟體裡面，而是由 Linux Kernel 原生維持的一組帶有隔離面具與資源上限的獨立行程。',
       spec: 'Linux Kernel Syscalls',
-      role: '提供視角隔離、資源配額與分層儲存原語'
+      role: '提供視角隔離、資源配額與分層儲存機制'
     }
   };
 

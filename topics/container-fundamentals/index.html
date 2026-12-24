@@ -58,7 +58,7 @@
           <li><a class="ka-toc__link" href="#sec-linux-pillars">03 Linux 三大核心基石</a></li>
           <li><a class="ka-toc__link" href="#sec-lifecycle">04 名詞與生命週期動畫</a></li>
           <li><a class="ka-toc__link" href="#sec-ecosystem">05 OCI 生態系與 K8s 銜接</a></li>
-          <li><a class="ka-toc__link" href="#sec-pitfalls">06 初學常見誤區檢核</a></li>
+          <li><a class="ka-toc__link" href="#sec-pitfalls">06 初學常見盲點檢核</a></li>
         </ul>
       </aside>
 
@@ -387,7 +387,7 @@
                         <label for="cg-cgroup-usage">Container A 目前記憶體配置量</label>
                         <span class="ka-control-val" id="cg-cgroup-usage-val">256 MB</span>
                       </div>
-                      <input type="range" class="ka-range" id="cg-cgroup-usage" min="64" max="1024" step="32" value="256" />
+                      <input type="range" class="ka-range" id="cg-cgroup-usage" min="64" max="1280" step="32" value="256" />
                     </div>
 
                     <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
@@ -421,7 +421,7 @@
                         <span>穩定運作 · 128 / 256 MB（未受吵鬧鄰居波及）</span>
                       </div>
                       <div class="cg-neighbor-box">
-                        <strong>Host OS 宿主機核心</strong>
+                        <strong>宿主機核心（Host Kernel）</strong>
                         <span>系統健康 · 核心記憶體完整受保護</span>
                       </div>
                     </div>
@@ -451,7 +451,7 @@
                   <div class="cg-ovs-stack">
                     <div class="cg-ovs-layer">
                       <div class="cg-ovs-layer__head">
-                        <span class="cg-ovs-layer__title">merged（容器內看到的單一 / 目錄）</span>
+                        <span class="cg-ovs-layer__title">容器內看到的 / 根目錄（OverlayFS merged ＋ Volume 掛載點）</span>
                         <span class="ka-tag ka-tag--info">統一檢視</span>
                       </div>
                       <div class="cg-ovs-files" id="cg-ovs-merged-files"></div>
@@ -471,9 +471,9 @@
                         <span class="ka-tag">Read-Only 共享快取</span>
                       </div>
                       <div class="cg-ovs-files">
-                        <span class="cg-file-chip">L3: /app/server.js, /etc/app.conf</span>
-                        <span class="cg-file-chip">L2: node:22 runtime</span>
-                        <span class="cg-file-chip">L1: alpine base (/bin/sh)</span>
+                        <span class="cg-file-chip">Layer 3: /app/server.js, /etc/app.conf</span>
+                        <span class="cg-file-chip">Layer 2: node:22 runtime</span>
+                        <span class="cg-file-chip">Layer 1: alpine base (/bin/sh)</span>
                       </div>
                     </div>
 
@@ -564,10 +564,10 @@
 <pre><code><span class="tok-cmt"># 建置唯讀映像檔（Dockerfile → Image）</span>
 <span class="tok-fn">docker build</span> -t web-api:v1.0 .
 
-<span class="tok-cmt"># 啟動容器、映射 Port 並限制記憶體 512 MB</span>
+<span class="tok-cmt"># 啟動容器、對應 Port 並限制記憶體 512 MB</span>
 <span class="tok-fn">docker run</span> -d --name api-1 -p 8080:3000 -m 512m web-api:v1.0
 
-<span class="tok-cmt"># 檢視執行中實例、即時 Log 與進入除錯</span>
+<span class="tok-cmt"># 檢視執行中容器、即時 Log 與進入除錯</span>
 <span class="tok-fn">docker ps</span>
 <span class="tok-fn">docker logs</span> -f api-1
 <span class="tok-fn">docker exec</span> -it api-1 sh</code></pre>
@@ -584,7 +584,7 @@
             <span class="ka-eyebrow">05 / OCI Ecosystem &amp; Orchestration</span>
             <h2 id="heading-ecosystem">整個容器生態系的分工：Docker ≠ 容器的全部</h2>
             <p>
-              容器映像檔格式與底層執行時期已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
+              容器映像檔格式與底層 Runtime 已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
             </p>
           </div>
 
@@ -661,7 +661,7 @@
         <section id="sec-pitfalls" aria-labelledby="heading-pitfalls">
           <div class="ka-section-head">
             <span class="ka-eyebrow">06 / Practical Pitfalls</span>
-            <h2 id="heading-pitfalls">初學常見誤區與實戰檢查清單</h2>
+            <h2 id="heading-pitfalls">初學常見盲點與實戰檢查清單</h2>
             <p>
               點擊展開四個上線前最常踩到的觀念陷阱，避免資料蒸發或誤把容器當成天然沙盒。
             </p>
@@ -672,7 +672,7 @@
               <summary>1. 容器裡的資料為什麼預設會隨刪除消失？（Ephemeral 特性）</summary>
               <div class="ka-accordion__body">
                 <p>
-                  容器內修改或寫入的檔案預設存放在輕量的可寫層（<code>upperdir</code>），它與容器實例綁定生死；一旦執行 <code>docker rm</code> 或在 Kubernetes 重建 Pod，該層資料會全部清空。資料庫檔案（PostgreSQL / Redis）或使用者上傳檔案，務必掛載獨立的 <strong>Volume</strong> 或 <strong>Bind Mount</strong>，讓資料生命週期脫離容器本體。
+                  容器內修改或寫入的檔案預設存放在輕量的可寫層（<code>upperdir</code>），它與容器執行個體綁定生死；一旦執行 <code>docker rm</code> 或在 Kubernetes 重建 Pod，該層資料會全部清空。資料庫檔案（PostgreSQL / Redis）或使用者上傳檔案，務必掛載獨立的 <strong>Volume</strong> 或 <strong>Bind Mount</strong>，讓資料生命週期脫離容器本體。
                 </p>
               </div>
             </details>
@@ -681,7 +681,7 @@
               <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心原語（機制）；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 原語。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一台極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
+                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心機制；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 底層機制。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一台極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
                 </p>
               </div>
             </details>
