@@ -39,12 +39,12 @@
 
         <div class="ka-formula" style="margin-top:1.25rem;">
           <span class="ka-formula__label">核心公式</span>
-          <span>容器的本質 ＝ 共享宿主機 Kernel 的獨立行程 ＋ Namespaces（視角隔離）＋ cgroups（資源上限）＋ OverlayFS（分層檔案系統）</span>
+          <span>容器的本質 ＝ 共享宿主機 Kernel 的獨立行程 ＋ Namespaces（視角隔離）＋ cgroups（資源上限）＋ 分層檔案系統（常見為 OverlayFS）</span>
         </div>
 
         <div class="ka-hero__actions">
           <a class="ka-btn ka-btn--primary" href="#sec-linux-pillars">前往 Linux 三大基石實驗室 ↓</a>
-          <a class="ka-btn" href="#sec-lifecycle">觀看生命週期動畫播放器</a>
+          <a class="ka-btn" href="#sec-lifecycle">觀看生命週期動畫</a>
         </div>
       </div>
     </section>
@@ -250,7 +250,7 @@
               <div class="ka-metric__sub">不含整套 Guest OS 與核心（VM 映像檔動輒數 GB）</div>
             </div>
             <div class="ka-metric">
-              <div class="ka-metric__label">每台實體機執行的 Kernel 數</div>
+              <div class="ka-metric__label">每台 Linux 宿主機執行的 Kernel 數</div>
               <div class="ka-metric__value">1 顆共享</div>
               <div class="ka-metric__sub">對 Linux 而言，每個容器就是戴上隔離面具與配額帽的普通行程</div>
             </div>
@@ -274,7 +274,7 @@
                 <tr>
                   <td><strong>啟動速度</strong></td>
                   <td>數十秒到數分鐘（需完整開機整個作業系統）</td>
-                  <td>毫秒到數秒（本質就是 fork/exec 一個隔離行程）</td>
+                  <td>毫秒到數秒（本質就是透過 <code>clone()</code> / <code>execve()</code> 建立隔離行程）</td>
                 </tr>
                 <tr>
                   <td><strong>體積與資源耗用</strong></td>
@@ -584,7 +584,7 @@
             <span class="ka-eyebrow">05 / OCI Ecosystem &amp; Orchestration</span>
             <h2 id="heading-ecosystem">整個容器生態系的分工：Docker ≠ 容器的全部</h2>
             <p>
-              容器映像檔格式與底層 Runtime 已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點選左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
+              容器映像檔格式與底層 Runtime 已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點擊左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
             </p>
           </div>
 
@@ -681,7 +681,7 @@
               <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心機制；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 底層機制。因此 Docker Desktop、OrbStack、Rancher Desktop 或 Colima 都會在背景悄悄啟動一台極輕量、針對容器最佳化的 Linux VM，再把 Linux 容器跑在裡面。
+                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心機制；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 底層機制。因此跨平台的 Docker Desktop、Rancher Desktop（Windows 常見搭配 WSL 2 或 Hyper-V），以及 macOS 上的 OrbStack、Colima，都會在背景啟動一台輕量且針對容器最佳化的 Linux VM，再把 Linux 容器執行在裡面。
                 </p>
               </div>
             </details>
@@ -690,7 +690,7 @@
               <summary>3. 放進容器執行就代表自動安全、不怕被駭嗎？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  並不是。因為所有容器共享同一顆宿主機 Kernel，若容器預設以 <code>root</code>（UID 0）執行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟 <code>readOnlyRootFilesystem</code>，並整合定期映像檔漏洞掃描。
+                  並不是。因為所有容器共享同一顆宿主機 Kernel，若容器預設以 <code>root</code>（UID 0）執行又遇到核心逃逸漏洞，攻擊者可能直接接管整個節點。生產環境標準防護包含：<strong>Multi-stage Build</strong> 移除編譯工具、改用極簡基底（如 <strong>Distroless / Alpine</strong>）、指定非特權 <code>USER</code>、開啟唯讀根檔案系統（Docker <code>--read-only</code> 或 K8s <code>readOnlyRootFilesystem</code>），並整合定期映像檔漏洞掃描。
                 </p>
               </div>
             </details>

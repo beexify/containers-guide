@@ -40,9 +40,9 @@
         'VM vs 容器架構堆疊互動比較：點擊任意層級拆解 Kernel、Hypervisor 與 Runtime 職責',
         'Linux 三大基石實驗室：切換 Host / 容器 PID 視角、拉動 cgroups 記憶體上限觸發 OOMKilled、實測 Copy-Up 與 Volume',
         '5 階段生命週期播放器：HiDPI Canvas 動畫示範 Dockerfile → Image → Registry → Container 共享層架構',
-        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見盲點檢核清單（Ephemeral、macOS VM、資安與 microVM）'
+        'OCI 生態系 4 層分層解析 ＋ 4 大初學常見盲點檢核清單（Ephemeral、macOS / Windows VM、資安與 microVM）'
       ],
-      updatedAt: '2026-12-09'
+      updatedAt: '2026-12-25'
     },
     {
       id: 'linux-kernel-primitives',
@@ -101,7 +101,7 @@
       title: '容器網路與資料持久化：Bridge / Host / Volume / Bind Mount',
       enTitle: 'Networking & Storage',
       zhTitle: 'veth pair、虛擬橋接器 NAT 與 Volume 生命週期分離',
-      subtitle: '看懂容器彼此怎麼用名字互通，以及資料庫為什麼不能只寫在容器可寫層',
+      subtitle: '看懂容器在自訂 Bridge 網路中如何以名稱互通，以及資料庫為什麼不能只寫在容器可寫層',
       summary:
         '未來擴充預告：動畫拆解 Bridge 網路封包流向、Port Mapping 與 Volume / Bind Mount / tmpfs 三種掛載模式。',
       path: 'topics/networking-and-storage/index.html',

@@ -387,7 +387,7 @@
       volumeMounted: false,
       volumeRecords: 0,
       containerGen: 1,
-      logs: ['[mount] OverlayFS 已掛載：3 層唯讀 lowerdir + 空白可寫 upperdir（Container #' + 1 + '）']
+      logs: ['[mount] OverlayFS 已掛載：3 層唯讀 lowerdir ＋ 空白可寫 upperdir（Container #' + 1 + '）']
     };
 
     function flashLayer(el) {
@@ -493,7 +493,7 @@
       narrativeTone: '',
       desc: '工程師以純文字撰寫 Dockerfile，宣告基底映像檔（FROM）、套件安裝（RUN）、程式碼複製（COPY）與啟動指令（CMD）。此時尚未產生任何映像檔或執行中行程。',
       impact: '關鍵心法：把最常變動的程式碼 COPY 放在靠後面的步驟，後續建置才能充分命中前段指令的 Layer Cache。',
-      log: '$ vim Dockerfile   # FROM node:22-alpine -> WORKDIR /app -> COPY package*.json -> RUN npm ci -> COPY . .'
+      log: '$ vim Dockerfile   # FROM node:22-alpine -> WORKDIR /app -> COPY package*.json -> RUN npm ci --omit=dev -> COPY . .'
     },
     {
       title: 'Step 2 · docker build 打包唯讀 Image（分層快取）',
@@ -516,7 +516,7 @@
       badge: '4 / 5 · 執行中容器',
       narrativeTone: 'ok',
       desc: '目標主機拉取 Image 後，Container Runtime 在唯讀層最上方掛上一層空白的輕量可寫層（Container R/W Layer），並建立 Namespaces 與 cgroups 限制後啟動行程。',
-      impact: '類別與實例比喻：Image 就像不可變的 Class（設計圖），Container 則是實際執行在記憶體裡的 Instance。',
+      impact: '類別與執行個體比喻：Image 就像不可變的 Class（設計圖），Container 則是實際執行在記憶體裡的 Instance。',
       log: '$ docker run -d --name api-1 -p 8080:3000 -m 512m ghcr.io/beexify/web-api:v1.0   # Up (PID 1 isolated)'
     },
     {
@@ -899,7 +899,7 @@
   var ECO_LAYERS = {
     orchestration: {
       eyebrow: 'LAYER 4 · 開發體驗與多機編排層',
-      title: 'Docker CLI / Podman / Docker Compose / Kubernetes',
+      title: 'Docker / Podman / Docker Compose / Kubernetes',
       desc: '開發者與維運團隊最常接觸的操作介面。負責解析 Dockerfile 建置映像檔、透過 docker compose 啟動多服務，或在需要數十台機器排程、滾動更新與自動擴縮時，交由 Kubernetes 透過 CRI 下達指令（其中 Podman 採無 Daemon 架構，會直接呼叫底層 crun / runc）。',
       spec: 'Docker API / Compose Spec / K8s CRI',
       role: '開發者入口與叢集排程編排'
