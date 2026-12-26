@@ -150,7 +150,7 @@
       ],
       net: [
         { label: '網卡裝置', val: 'eth0 (192.168.1.10) + docker0 (172.17.0.1)' },
-        { label: '對外對應', val: 'Host :8080 → vethA:3000' },
+        { label: '對外對應', val: 'Host :8080 → 172.17.0.2:3000（經 vethA）' },
         { label: '視角範圍', val: '可監聽與管理所有虛擬橋接器與容器流量' }
       ],
       mnt: [
@@ -197,7 +197,7 @@
       net: [
         { label: '獨立網卡', val: 'eth0 (172.17.0.3/16) + lo (127.0.0.1)' },
         { label: '監聽 Port', val: '0.0.0.0:6379（獨立網路堆疊）' },
-        { label: '連通方式', val: '需透過同個橋接網段（172.17.0.0/16）的 IP 172.17.0.3 互通' }
+        { label: '連通方式', val: '其他容器需透過同個橋接網段（172.17.0.0/16）的 IP 172.17.0.3 連入' }
       ],
       mnt: [
         { label: '根目錄（/）', val: 'OverlayFS merged（精簡基底 ＋ Redis 7 執行環境）' },
@@ -499,7 +499,7 @@
       title: 'Step 2 · docker build 打包唯讀 Image（分層快取）',
       badge: '2 / 5 · 不可變產物',
       narrativeTone: '',
-      desc: 'BuildKit 依序執行 Dockerfile 每行指令並產出對應的唯讀檔案層（Layer）。若基底層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
+      desc: 'BuildKit 依序執行 Dockerfile 各指令，並為變更檔案系統的指令（如 FROM、COPY、RUN）產出對應的唯讀檔案層（Layer）。若基底層與相依套件層沒有更動，直接命中 Layer Cache，數秒內組裝出不可變的 Image。',
       impact: '重要特性：Image 建置完成後所有檔案層皆為唯讀（Read-Only），確保測試與正式環境拿到完全一致的位元組。',
       log: '$ docker build -t ghcr.io/beexify/web-api:v1.0 .   # [CACHED 2/3] -> exporting layers sha256:9f4c... done'
     },

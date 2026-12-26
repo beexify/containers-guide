@@ -42,7 +42,7 @@
         '5 階段生命週期播放器：HiDPI Canvas 動畫示範 Dockerfile → Image → Registry → Container 共享層架構',
         'OCI 生態系 4 層分層解析 ＋ 4 大初學常見盲點檢核清單（Ephemeral、macOS / Windows VM、資安與 microVM）'
       ],
-      updatedAt: '2026-12-25'
+      updatedAt: '2026-12-26'
     },
     {
       id: 'linux-kernel-primitives',

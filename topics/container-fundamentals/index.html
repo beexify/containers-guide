@@ -681,7 +681,7 @@
               <summary>2. 為什麼 macOS / Windows 跑 Linux 容器還是需要背景虛擬機？</summary>
               <div class="ka-accordion__body">
                 <p>
-                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心機制；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 底層機制。因此跨平台的 Docker Desktop、Rancher Desktop（Windows 常見搭配 WSL 2 或 Hyper-V），以及 macOS 上的 OrbStack、Colima，都會在背景啟動一台輕量且針對容器最佳化的 Linux VM，再把 Linux 容器執行在裡面。
+                  Linux 容器需要直接依賴 Linux Kernel 的 Namespaces 與 cgroups 核心機制；macOS（XNU 核心）與 Windows（NT 核心）本身不具備這些 Linux 底層機制。因此跨平台的 Docker Desktop（Windows 常見搭配 WSL 2 或 Hyper-V）、Rancher Desktop（Windows 透過 WSL 2 執行 Linux VM），以及 macOS 上的 OrbStack、Colima，都會在背景啟動一台輕量且針對容器最佳化的 Linux VM，再把 Linux 容器執行在裡面。
                 </p>
               </div>
             </details>
