@@ -121,9 +121,9 @@
             <div class="cg-stack-toolbar">
               <strong style="font-size:0.9rem;">架構堆疊互動檢視（點擊各層查看職責）</strong>
               <div class="ka-segmented" id="cg-stack-view-group" role="group" aria-label="架構檢視切換">
-                <button type="button" class="ka-segmented__btn is-active" data-stack-view="both">並排比較</button>
-                <button type="button" class="ka-segmented__btn" data-stack-view="vm">聚焦 VM</button>
-                <button type="button" class="ka-segmented__btn" data-stack-view="container">聚焦容器</button>
+                <button type="button" class="ka-segmented__btn is-active" data-stack-view="both" aria-pressed="true">並排比較</button>
+                <button type="button" class="ka-segmented__btn" data-stack-view="vm" aria-pressed="false">聚焦 VM</button>
+                <button type="button" class="ka-segmented__btn" data-stack-view="container" aria-pressed="false">聚焦容器</button>
               </div>
             </div>
 
@@ -322,9 +322,9 @@
                 <div class="cg-stack-toolbar" style="margin-bottom:0;">
                   <strong style="font-size:0.9rem;">切換觀察視角（同一台主機，不同 Namespace 看到截然不同的世界）：</strong>
                   <div class="ka-segmented" id="cg-ns-view-group" role="group" aria-label="Namespaces 視角切換">
-                    <button type="button" class="ka-segmented__btn is-active" data-ns-view="host">宿主機視角（Host）</button>
-                    <button type="button" class="ka-segmented__btn" data-ns-view="containerA">Container A（web-api）</button>
-                    <button type="button" class="ka-segmented__btn" data-ns-view="containerB">Container B（redis）</button>
+                    <button type="button" class="ka-segmented__btn is-active" data-ns-view="host" aria-pressed="true">宿主機視角（Host）</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerA" aria-pressed="false">Container A（web-api）</button>
+                    <button type="button" class="ka-segmented__btn" data-ns-view="containerB" aria-pressed="false">Container B（redis）</button>
                   </div>
                 </div>
 

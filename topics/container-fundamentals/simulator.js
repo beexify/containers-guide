@@ -125,7 +125,9 @@
             var mode = btn.getAttribute('data-stack-view');
             compareEl.setAttribute('data-view', mode);
             for (var k = 0; k < viewBtns.length; k++) {
-              viewBtns[k].classList.toggle('is-active', viewBtns[k] === btn);
+              var active = viewBtns[k] === btn;
+              viewBtns[k].classList.toggle('is-active', active);
+              viewBtns[k].setAttribute('aria-pressed', active ? 'true' : 'false');
             }
             if (mode === 'vm') selectLayer('vm-guest');
             if (mode === 'container') selectLayer('ct-kernel');
@@ -227,7 +229,9 @@
       var data = NS_VIEWS[viewKey];
       if (!data) return;
       for (var i = 0; i < btns.length; i++) {
-        btns[i].classList.toggle('is-active', btns[i].getAttribute('data-ns-view') === viewKey);
+        var active = btns[i].getAttribute('data-ns-view') === viewKey;
+        btns[i].classList.toggle('is-active', active);
+        btns[i].setAttribute('aria-pressed', active ? 'true' : 'false');
       }
       summaryEl.textContent = data.summary;
 

@@ -168,19 +168,25 @@
         var categories = window.CONTAINER_CATEGORIES || [];
         container.innerHTML = categories
           .map(function (cat) {
-            var cls = 'ka-filter-pill' + (cat.id === activeCategory ? ' is-active' : '');
+            var isActive = cat.id === activeCategory;
+            var cls = 'ka-filter-pill' + (isActive ? ' is-active' : '');
             return (
-              '<button type="button" class="' + cls + '" data-category="' + esc(cat.id) + '">' +
+              '<button type="button" class="' + cls + '" data-category="' + esc(cat.id) + '" aria-pressed="' + (isActive ? 'true' : 'false') + '">' +
               esc(cat.label) +
               '</button>'
             );
           })
           .join('');
 
-        container.querySelectorAll('.ka-filter-pill').forEach(function (btn) {
+        var pills = container.querySelectorAll('.ka-filter-pill');
+        pills.forEach(function (btn) {
           btn.addEventListener('click', function () {
             activeCategory = btn.dataset.category;
-            renderCategories();
+            pills.forEach(function (pill) {
+              var active = pill.dataset.category === activeCategory;
+              pill.classList.toggle('is-active', active);
+              pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
             renderAll();
           });
         });
