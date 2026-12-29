@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>容器化核心原理與全景入門 · Containers Interactive Guide</title>
+  <title>第 1 章：容器化核心原理與全景入門 · Containers Interactive Guide</title>
   <meta
     name="description"
     content="破除「迷你虛擬機」迷思：透過 VM vs 容器層級互動堆疊、Linux 三大核心基石實驗室（Namespaces / cgroups / OverlayFS）、生命週期動畫播放器與 OCI 生態系解析，徹底掌握容器本質。"
@@ -27,14 +27,14 @@
     <section class="ka-hero">
       <div class="ka-container">
         <div class="ka-meta-row">
-          <span class="ka-tag ka-tag--accent">核心入門</span>
+          <span class="ka-tag ka-tag--accent">第 1 章 · 核心入門</span>
           <span class="ka-tag">約 12 分鐘互動圖解</span>
           <span class="ka-tag ka-tag--info">Linux Kernel &amp; OCI</span>
         </div>
         <h1>容器化核心原理與全景入門</h1>
         <div class="ka-hero__subtitle">從行程本質、Linux 三大基石到 OCI 生態系：為什麼容器不是「縮小版虛擬機」？</div>
         <p class="ka-lead">
-          容器化（Containerization）是現代軟體打包、交付與執行的基石：它把應用程式連同相依套件、函式庫與執行環境，打包成標準化、可攜帶的封裝，並以<strong>「高度隔離的作業系統行程（Process）」</strong>方式執行。這一課帶你透過 4 組互動實驗，把抽象名詞一次轉化成直覺畫面。
+          容器化（Containerization）是現代軟體打包、交付與執行的基石：它把應用程式連同相依套件、函式庫與執行環境，打包成標準化、可攜帶的封裝，並以<strong>「高度隔離的作業系統行程（Process）」</strong>方式執行。這一章帶你透過 4 組互動實驗，把抽象名詞一次轉化成直覺畫面。
         </p>
 
         <div class="ka-formula" style="margin-top:1.25rem;">
@@ -53,22 +53,22 @@
       <aside class="ka-toc" data-ka-toc aria-label="章節目錄">
         <div class="ka-toc__title">章節目錄</div>
         <ul class="ka-toc__list">
-          <li><a class="ka-toc__link is-active" href="#sec-why">01 為什麼需要容器</a></li>
-          <li><a class="ka-toc__link" href="#sec-vm-vs-container">02 容器 vs 虛擬機</a></li>
-          <li><a class="ka-toc__link" href="#sec-linux-pillars">03 Linux 三大核心基石</a></li>
-          <li><a class="ka-toc__link" href="#sec-lifecycle">04 名詞與生命週期動畫</a></li>
-          <li><a class="ka-toc__link" href="#sec-ecosystem">05 OCI 生態系與 K8s 銜接</a></li>
-          <li><a class="ka-toc__link" href="#sec-pitfalls">06 初學常見盲點檢核</a></li>
+          <li><a class="ka-toc__link is-active" href="#sec-why">1.1 為什麼需要容器</a></li>
+          <li><a class="ka-toc__link" href="#sec-vm-vs-container">1.2 容器 vs 虛擬機</a></li>
+          <li><a class="ka-toc__link" href="#sec-linux-pillars">1.3 Linux 三大核心基石</a></li>
+          <li><a class="ka-toc__link" href="#sec-lifecycle">1.4 名詞與生命週期動畫</a></li>
+          <li><a class="ka-toc__link" href="#sec-ecosystem">1.5 OCI 生態系與 K8s 銜接</a></li>
+          <li><a class="ka-toc__link" href="#sec-pitfalls">1.6 初學常見盲點檢核</a></li>
         </ul>
       </aside>
 
       <div class="ka-content-col">
         <!-- ================================================================
-             01. Why Containers?
+             1.1 Why Containers?
              ================================================================ -->
         <section id="sec-why" aria-labelledby="heading-why">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">01 / The Problem &amp; Metaphor</span>
+            <span class="ka-eyebrow">1.1 / The Problem &amp; Metaphor</span>
             <h2 id="heading-why">為什麼需要容器？從「標準貨櫃」看環境一致性</h2>
             <p>
               在容器普及之前，軟體交付的最大噩夢就是環境漂移（Environment Drift）：開發筆電、測試環境與正式機器的系統函式庫只要有些微落差，上線就可能當機或中斷服務。
@@ -110,7 +110,7 @@
              ================================================================ -->
         <section id="sec-vm-vs-container" aria-labelledby="heading-vm-vs-container">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">02 / Architecture Comparison</span>
+            <span class="ka-eyebrow">1.2 / Architecture Comparison</span>
             <h2 id="heading-vm-vs-container">容器的本質：它不是「縮小版虛擬機」</h2>
             <p>
               初學最常見的誤解，是把容器想成「輕一點的虛擬機（VM）」。實際上兩者的隔離層級完全不同：<strong>點擊下方堆疊中的任一層</strong>，觀察兩者到底差在哪裡。
@@ -296,7 +296,7 @@
              ================================================================ -->
         <section id="sec-linux-pillars" aria-labelledby="heading-pillars">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">03 / Linux Kernel Primitives</span>
+            <span class="ka-eyebrow">1.3 / Linux Kernel Primitives</span>
             <h2 id="heading-pillars">容器底層的三大 Linux 核心技術</h2>
             <p>
               容器並不是憑空發明的單一黑科技，而是把 Linux 原生已久的三大機制組合在一起。切換下方分頁，親手操作並觀察三個機制的運作方式。
@@ -496,7 +496,7 @@
              ================================================================ -->
         <section id="sec-lifecycle" aria-labelledby="heading-lifecycle">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">04 / Core Concepts &amp; Lifecycle</span>
+            <span class="ka-eyebrow">1.4 / Core Concepts &amp; Lifecycle</span>
             <h2 id="heading-lifecycle">四個核心名詞與生命週期動畫</h2>
             <p>
               剛接觸容器時最容易搞混 <code>Dockerfile</code>、<code>Image</code>、<code>Registry</code> 與 <code>Container</code> 的邊界。按下播放或單步切換，看這四個名詞如何串成完整交付流程。
@@ -581,7 +581,7 @@
              ================================================================ -->
         <section id="sec-ecosystem" aria-labelledby="heading-ecosystem">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">05 / OCI Ecosystem &amp; Orchestration</span>
+            <span class="ka-eyebrow">1.5 / OCI Ecosystem &amp; Orchestration</span>
             <h2 id="heading-ecosystem">整個容器生態系的分工：Docker ≠ 容器的全部</h2>
             <p>
               容器映像檔格式與底層 Runtime 已透過 <strong>OCI（Open Container Initiative）</strong> 標準化，符合規範的映像檔與 Runtime 皆可彼此替換。點擊左側任一層級，看清 Docker、<code>containerd</code>、<code>runc</code> 與 Kubernetes 各自負責哪一塊。
@@ -650,7 +650,7 @@
               </p>
             </div>
             <a class="ka-btn ka-btn--primary ka-btn--sm" href="https://beexify.github.io/k8s-guide/01-cluster-and-pod/index.html">
-              前往 K8s 第 1 課：叢集與 Pod →
+              前往 K8s 第 1 章：叢集與 Pod →
             </a>
           </div>
         </section>
@@ -660,7 +660,7 @@
              ================================================================ -->
         <section id="sec-pitfalls" aria-labelledby="heading-pitfalls">
           <div class="ka-section-head">
-            <span class="ka-eyebrow">06 / Practical Pitfalls</span>
+            <span class="ka-eyebrow">1.6 / Practical Pitfalls</span>
             <h2 id="heading-pitfalls">初學常見盲點與實戰檢查清單</h2>
             <p>
               點擊展開四個上線前最常踩到的觀念陷阱，避免資料蒸發或誤把容器當成天然沙盒。
